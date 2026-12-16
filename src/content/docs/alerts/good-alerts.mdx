@@ -21,25 +21,11 @@ Peringatan penyebab tetap berguna sebagai tiket untuk jam kerja ("disk 85 persen
 
 Lonjakan sesaat sering hilang dengan sendirinya. Peringatan yang menyala pada satu pembacaan buruk akan sering salah. Tambahkan syarat durasi: kondisi harus bertahan selama beberapa pembacaan berturut-turut sebelum alarm menyala.
 
-```js
-function evaluate(series, threshold, forSteps) {
-  let streak = 0;
-  for (let i = 0; i < series.length; i++) {
-    streak = series[i] > threshold ? streak + 1 : 0;
-    if (streak >= forSteps) return `menyala pada langkah ${i}`;
-  }
-  return 'diam';
-}
+| Langkah | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Error (%) | 0,5 | 0,4 | 6 | 0,6 | 0,5 | 5 | 7 | 8 | 9 | 0,5 |
 
-const errorRate = [0.5, 0.4, 6, 0.6, 0.5, 5, 7, 8, 9, 0.5];
-console.log('tanpa durasi :', evaluate(errorRate, 5, 1));
-console.log('tahan 3 langkah:', evaluate(errorRate, 5, 3));
-```
-
-```text
-tanpa durasi : menyala pada langkah 2
-tahan 3 langkah: menyala pada langkah 8
-```
+Dengan ambang 5 persen: aturan tanpa durasi menyala pada langkah 2, tapi aturan yang menahan 3 langkah berturut-turut menyala pada langkah 8.
 
 Aturan tanpa durasi menyala pada lonjakan tunggal di langkah 2, yang hilang sendiri. Aturan dengan durasi menunggu sampai kondisinya bertahan dan menyala di langkah 8, saat masalah memang nyata. Harganya: alarm terlambat beberapa langkah. Imbangi durasi dengan seberapa cepat kamu perlu tahu.
 
@@ -47,21 +33,11 @@ Aturan tanpa durasi menyala pada lonjakan tunggal di langkah 2, yang hilang send
 
 Cara yang lebih matang ialah memperingatkan berdasarkan seberapa cepat error budget terbakar. Kalau budget sebulan habis dalam dua jam, itu darurat. Kalau habis perlahan sepanjang bulan, cukup tiket. Burn rate 1 berarti budget habis tepat di akhir periode, dan burn rate 14 berarti habis dalam sekitar dua hari.
 
-```js
-function burnRate(errorRatio, sloPercent) {
-  return Number((errorRatio / (1 - sloPercent / 100)).toFixed(1));
-}
-
-console.log(burnRate(0.001, 99.9));
-console.log(burnRate(0.0144, 99.9));
-console.log(burnRate(0.0005, 99.9));
-```
-
-```text
-1
-14.4
-0.5
-```
+| Error | Burn rate (SLO 99,9%) |
+| --- | --- |
+| 0,1% | 1 |
+| 1,44% | 14,4 |
+| 0,05% | 0,5 |
 
 Dengan SLO 99,9 persen, error sebesar 0,1 persen berarti burn rate 1, kecepatan yang tepat habis di akhir bulan. Error 1,44 persen berarti burn rate 14,4: budget sebulan habis dalam sekitar dua hari, dan itu layak membangunkan seseorang. Kombinasi dua jendela waktu, satu pendek dan satu panjang, menjaga alert tetap cepat tapi nggak berisik.
 

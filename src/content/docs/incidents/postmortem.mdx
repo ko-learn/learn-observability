@@ -1,6 +1,6 @@
 ---
 title: Postmortem Tanpa Mencari Kambing Hitam
-description: Menulis postmortem yang fokus pada sistem dan proses, memakai templat tetap, memeriksa kelengkapannya dengan skrip, dan memastikan setiap tindak lanjut punya pemilik dan tenggat.
+description: Menulis postmortem yang fokus pada sistem dan proses, memakai templat tetap, memeriksa kelengkapannya dengan daftar periksa, dan memastikan setiap tindak lanjut punya pemilik dan tenggat.
 sidebar:
   order: 2
 ---
@@ -44,35 +44,16 @@ Format kunci cache baru nggak kompatibel dengan entri lama, dan nggak ada tes ya
 
 Perhatikan bagian akar masalah. Ia menyebut kondisi sistem, bukan nama orang yang merilisnya. Dan perhatikan juga bahwa tindak lanjut ketiga belum punya pemilik. Itu persis jenis kekurangan yang perlu ditangkap.
 
-## Memeriksa kelengkapan dengan skrip
+## Memeriksa kelengkapan
 
-Postmortem yang bagus hanya berguna kalau tindak lanjutnya dikerjakan. Skrip kecil ini memeriksa bahwa semua bagian wajib ada dan setiap tindak lanjut punya pemilik.
+Postmortem yang bagus hanya berguna kalau tindak lanjutnya dikerjakan. Dua pemeriksaan sederhana sebelum postmortem diterbitkan.
 
-```js
-import fs from 'node:fs';
+| Pemeriksaan | Hasil pada contoh |
+| --- | --- |
+| Semua bagian wajib ada (ikhtisar, dampak, linimasa, akar masalah, tindak lanjut) | Lengkap |
+| Tiap tindak lanjut punya pemilik | Belum: "Perbaiki alert supaya menyala dalam 5 menit" |
 
-const text = fs.readFileSync('postmortem.md', 'utf8');
-const required = ['Ikhtisar', 'Dampak', 'Linimasa', 'Akar masalah', 'Tindak lanjut'];
-const problems = [];
-
-for (const heading of required) {
-  if (!text.includes(`## ${heading}`)) problems.push(`bagian hilang: ${heading}`);
-}
-
-for (const line of text.split('\n')) {
-  if (line.startsWith('- [ ]') && !line.includes('pemilik:')) {
-    problems.push(`tanpa pemilik: ${line.slice(6, 50)}`);
-  }
-}
-
-console.log(problems.length === 0 ? 'lengkap' : problems.join('\n'));
-```
-
-```text
-tanpa pemilik: Perbaiki alert supaya menyala dalam 5 menit
-```
-
-Skrip menangkap tindak lanjut tanpa pemilik. Tindak lanjut tanpa pemilik hampir pasti nggak dikerjakan, karena semua orang mengira orang lain yang akan melakukannya. Jalankan skrip seperti ini di CI atau sebagai bagian dari peninjauan dokumen.
+Pemeriksaan kedua menangkap tindak lanjut tanpa pemilik. Tindak lanjut tanpa pemilik hampir pasti nggak dikerjakan, karena semua orang mengira orang lain yang akan melakukannya. Masukkan pemeriksaan ini ke daftar periksa peninjauan dokumen, atau otomatiskan lewat CI kalau timmu sudah punya alurnya.
 
 ## Akar masalah ialah jaringan, bukan satu titik
 
@@ -84,5 +65,5 @@ Bagikan postmortem secara luas dan bahas di pertemuan singkat. Insiden yang dipe
 
 - Postmortem blameless bertanya kenapa sistem mengizinkan kesalahan, bukan siapa yang salah.
 - Pakai templat tetap: ikhtisar, dampak, linimasa, akar masalah, dan tindak lanjut.
-- Setiap tindak lanjut butuh pemilik dan tenggat. Skrip sederhana bisa memeriksanya.
+- Setiap tindak lanjut butuh pemilik dan tenggat. Daftar periksa sederhana bisa memastikannya.
 - Insiden jarang punya satu penyebab. Catat semua faktor penyumbang dan bagikan hasilnya.

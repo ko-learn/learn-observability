@@ -21,7 +21,7 @@ import { Icon } from '@astrojs/starlight/components';
 <div class="home-stats">
 	<div><strong>12</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>21</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>5</strong><span>blok kode untuk dicoba</span></div>
 </div>
 
 ## Isi materi
@@ -78,7 +78,7 @@ import { Icon } from '@astrojs/starlight/components';
 ### Metrics
 
 <p class="chap__desc">Counter, gauge, histogram, percentile, dan SLO.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
 
 <button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
 
@@ -87,7 +87,7 @@ import { Icon } from '@astrojs/starlight/components';
 
 <ol class="chap__list">
 <li><a href="metrics/counters-gauges-histograms/" title="Memilih jenis metrik yang tepat (counter, gauge, histogram), menghitung laju dari counter, dan menjaga jumlah label supaya biaya penyimpanan nggak meledak.">Counter, Gauge, dan Histogram</a><small>4 mnt</small></li>
-<li><a href="metrics/percentiles-slo/" title="Membaca latensi lewat persentil p50, p95, dan p99 alih-alih rata-rata, lalu menetapkan SLO dan menghitung error budget sebagai dasar keputusan keandalan.">Persentil dan SLO</a><small>3 mnt</small></li>
+<li><a href="metrics/percentiles-slo/" title="Membaca latensi lewat persentil p50, p95, dan p99 alih-alih rata-rata, lalu menetapkan SLO dan menghitung error budget sebagai dasar keputusan keandalan.">Persentil dan SLO</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>
@@ -109,7 +109,7 @@ import { Icon } from '@astrojs/starlight/components';
 
 <ol class="chap__list">
 <li><a href="tracing/spans/" title="Mencatat satu permintaan sebagai pohon span dengan durasi, membaca diagram waterfall untuk menemukan bagian yang lambat, dan memahami beda waktu aktif dengan waktu menunggu.">Trace dan Span</a><small>3 mnt</small></li>
-<li><a href="tracing/propagation/" title="Meneruskan identitas trace antar-layanan lewat header traceparent dengan format W3C, dan memutuskan permintaan mana yang direkam lewat sampling supaya biayanya terkendali.">Propagasi Konteks dan Sampling</a><small>3 mnt</small></li>
+<li><a href="tracing/propagation/" title="Meneruskan identitas trace antar-layanan lewat header traceparent dengan format W3C, dan memutuskan permintaan mana yang direkam lewat sampling supaya biayanya terkendali.">Propagasi Konteks dan Sampling</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>
@@ -130,7 +130,7 @@ import { Icon } from '@astrojs/starlight/components';
 <form method="dialog" class="chap__dialog-head"><strong>Alert</strong><button type="submit" aria-label="Tutup">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="alerts/good-alerts/" title="Merancang alert yang berbasis gejala dan SLO alih-alih penyebab, memakai durasi dan burn rate untuk mengurangi alarm palsu, dan menyertakan runbook supaya penerima tahu langkah pertama.">Alert yang Layak Membangunkan Orang</a><small>4 mnt</small></li>
+<li><a href="alerts/good-alerts/" title="Merancang alert yang berbasis gejala dan SLO alih-alih penyebab, memakai durasi dan burn rate untuk mengurangi alarm palsu, dan menyertakan runbook supaya penerima tahu langkah pertama.">Alert yang Layak Membangunkan Orang</a><small>5 mnt</small></li>
 <li><a href="alerts/dashboards/" title="Menyusun dashboard di sekitar empat sinyal emas (latensi, lalu lintas, error, saturasi) dan menghitungnya dari catatan permintaan, supaya satu layar cukup untuk menjawab apakah layanan sehat.">Dashboard yang Menjawab Pertanyaan</a><small>4 mnt</small></li>
 </ol>
 
@@ -144,7 +144,7 @@ import { Icon } from '@astrojs/starlight/components';
 ### Insiden
 
 <p class="chap__desc">Menangani insiden dan menulis postmortem tanpa mencari kambing hitam.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
 
 <button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
 
@@ -152,8 +152,8 @@ import { Icon } from '@astrojs/starlight/components';
 <form method="dialog" class="chap__dialog-head"><strong>Insiden</strong><button type="submit" aria-label="Tutup">&times;</button></form>
 
 <ol class="chap__list">
-<li><a href="incidents/incident-response/" title="Menjalankan respons insiden dengan peran yang jelas, tingkat keparahan, prioritas memulihkan sebelum mencari akar masalah, dan pencatatan linimasa yang menghasilkan metrik waktu deteksi dan pemulihan.">Menangani Insiden</a><small>4 mnt</small></li>
-<li><a href="incidents/postmortem/" title="Menulis postmortem yang fokus pada sistem dan proses, memakai templat tetap, memeriksa kelengkapannya dengan skrip, dan memastikan setiap tindak lanjut punya pemilik dan tenggat.">Postmortem Tanpa Mencari Kambing Hitam</a><small>3 mnt</small></li>
+<li><a href="incidents/incident-response/" title="Menjalankan respons insiden dengan peran yang jelas, tingkat keparahan, prioritas memulihkan sebelum mencari akar masalah, dan pencatatan linimasa yang menghasilkan metrik waktu deteksi dan pemulihan.">Menangani Insiden</a><small>5 mnt</small></li>
+<li><a href="incidents/postmortem/" title="Menulis postmortem yang fokus pada sistem dan proses, memakai templat tetap, memeriksa kelengkapannya dengan daftar periksa, dan memastikan setiap tindak lanjut punya pemilik dan tenggat.">Postmortem Tanpa Mencari Kambing Hitam</a><small>4 mnt</small></li>
 </ol>
 
 </dialog>

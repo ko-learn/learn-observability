@@ -27,35 +27,15 @@ Tetapkan skala sederhana supaya semua orang sepakat seberapa serius sebuah insid
 
 Tulis setiap peristiwa penting beserta waktunya sambil insiden berjalan: kapan mulai, kapan terdeteksi, kapan mitigasi diterapkan, kapan pulih. Catatan ini jadi bahan postmortem, dan dari situ dua angka penting bisa dihitung: waktu hingga terdeteksi dan waktu hingga pulih.
 
-```js
-const timeline = [
-  { at: '14:00', event: 'rilis v2.4 dipasang' },
-  { at: '14:12', event: 'error mulai naik (pengguna terdampak)' },
-  { at: '14:20', event: 'alert menyala, jaga mengakui' },
-  { at: '14:35', event: 'rilis v2.4 dikembalikan' },
-  { at: '14:41', event: 'error kembali normal' },
-];
+| Waktu | Kejadian |
+| --- | --- |
+| 14:00 | rilis v2.4 dipasang |
+| 14:12 | error mulai naik (pengguna terdampak) |
+| 14:20 | alert menyala, jaga mengakui |
+| 14:35 | rilis v2.4 dikembalikan |
+| 14:41 | error kembali normal |
 
-const minutes = (hhmm) => {
-  const [h, m] = hhmm.split(':').map(Number);
-  return h * 60 + m;
-};
-
-const start = minutes(timeline[1].at);
-const detected = minutes(timeline[2].at);
-const mitigated = minutes(timeline[3].at);
-const recovered = minutes(timeline[4].at);
-
-console.log('waktu terdeteksi :', detected - start, 'menit');
-console.log('waktu mitigasi   :', mitigated - detected, 'menit setelah terdeteksi');
-console.log('total terdampak  :', recovered - start, 'menit');
-```
-
-```text
-waktu terdeteksi : 8 menit
-waktu mitigasi   : 15 menit setelah terdeteksi
-total terdampak  : 29 menit
-```
+Dari linimasa itu: waktu terdeteksi 8 menit (14:12 ke 14:20), waktu mitigasi 15 menit setelah terdeteksi (14:20 ke 14:35), dan total terdampak 29 menit (14:12 ke 14:41).
 
 Dari angka itu terlihat di mana waktu paling banyak hilang. Delapan menit sebelum alert menyala menunjuk ke deteksi yang bisa diperbaiki. Lima belas menit antara deteksi dan mitigasi menunjuk ke proses memutuskan dan menerapkan pengembalian. Tanpa linimasa, perbaikan hanya berdasar perasaan.
 

@@ -15,67 +15,21 @@ Saat sebuah permintaan melewati lima layanan dan lambat, metrik cuma bilang "lam
 
 Span mencatat satu unit pekerjaan: namanya, kapan mulai, berapa lama, dan span induknya. Span tanpa induk ialah akar, biasanya permintaan masuk. Span lain menjadi anaknya: panggilan ke database, panggilan ke layanan lain, atau fungsi yang layak diukur. Hubungan induk dan anak membentuk pohon yang menggambarkan struktur sebuah permintaan.
 
-Kode berikut membangun satu trace kecil untuk permintaan checkout, dengan jam buatan supaya hasilnya tetap.
+Contoh berikut ialah satu trace kecil untuk permintaan checkout, dengan waktu dalam milidetik.
 
-```js
-const spans = [];
-let clock = 0;
-let nextId = 1;
-
-function span(name, parent, work) {
-  const s = { id: nextId++, name, parent, start: clock, end: 0 };
-  spans.push(s);
-  work(s);
-  s.end = clock;
-  return s;
-}
-
-span('POST /checkout', null, (root) => {
-  clock += 5;
-  span('validasi', root.id, () => {
-    clock += 3;
-  });
-  span('baca keranjang (db)', root.id, () => {
-    clock += 40;
-  });
-  span('tagih kartu', root.id, () => {
-    clock += 20;
-    span('panggil gerbang bayar', 3, () => {
-      clock += 150;
-    });
-  });
-  clock += 2;
-});
-
-console.log(spans.length, 'span, total', spans[0].end, 'ms');
-```
-
-```text
-5 span, total 220 ms
-```
+| Span | Induk | Mulai | Selesai | Durasi |
+| --- | --- | --- | --- | --- |
+| POST /checkout | | 0 | 220 | 220 ms |
+| validasi | POST /checkout | 5 | 8 | 3 ms |
+| baca keranjang (db) | POST /checkout | 8 | 48 | 40 ms |
+| tagih kartu | POST /checkout | 48 | 218 | 170 ms |
+| panggil gerbang bayar | tagih kartu | 68 | 218 | 150 ms |
 
 Satu permintaan menghasilkan lima span dan total 220 ms. Angka total saja belum menjelaskan apa-apa. Yang berguna ialah memecahnya.
 
 ## Membaca waterfall
 
-Trace biasanya digambar sebagai waterfall: tiap span satu baris, dengan batang yang posisi dan panjangnya sesuai waktu. Kode berikut menggambar versi teksnya dari span di atas.
-
-```js
-const spans = [
-  { name: 'POST /checkout', depth: 0, start: 0, end: 220 },
-  { name: 'validasi', depth: 1, start: 5, end: 8 },
-  { name: 'baca keranjang (db)', depth: 1, start: 8, end: 48 },
-  { name: 'tagih kartu', depth: 1, start: 48, end: 218 },
-  { name: 'panggil gerbang bayar', depth: 2, start: 68, end: 218 },
-];
-
-const scale = 10;
-for (const s of spans) {
-  const pad = ' '.repeat(Math.round(s.start / scale));
-  const bar = '#'.repeat(Math.max(1, Math.round((s.end - s.start) / scale)));
-  console.log(`${pad}${bar}  ${'  '.repeat(s.depth)}${s.name} (${s.end - s.start} ms)`);
-}
-```
+Trace biasanya digambar sebagai waterfall: tiap span satu baris, dengan batang yang posisi dan panjangnya sesuai waktu. Versi teksnya dari span di atas kira-kira begini.
 
 ```text
 ######################  POST /checkout (220 ms)

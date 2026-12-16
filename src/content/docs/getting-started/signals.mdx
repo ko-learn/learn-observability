@@ -25,34 +25,13 @@ Trace mengikuti satu permintaan melintasi beberapa layanan, dengan setiap langka
 
 ## Satu permintaan, tiga sudut pandang
 
-Skrip berikut menjalankan satu permintaan pembayaran yang gagal, dan menunjukkan apa yang direkam masing-masing sinyal.
+Tabel berikut menunjukkan satu permintaan pembayaran yang gagal, dan apa yang direkam masing-masing sinyal.
 
-```js
-const logs = [];
-const metrics = { requests_total: 0, errors_total: 0 };
-const spans = [];
-
-function pay(orderId) {
-  const start = 0;
-  metrics.requests_total++;
-  spans.push({ name: 'validate', ms: 4 });
-  spans.push({ name: 'charge-card', ms: 850 });
-  metrics.errors_total++;
-  logs.push({ level: 'error', msg: 'card declined', orderId });
-  return { start, total: spans.reduce((sum, s) => sum + s.ms, 0) };
-}
-
-const result = pay(42);
-console.log('log   :', logs[0].msg, `(order ${logs[0].orderId})`);
-console.log('metrik:', `${metrics.errors_total}/${metrics.requests_total} error`);
-console.log('trace :', spans.map((s) => `${s.name}=${s.ms}ms`).join(', '), `total=${result.total}ms`);
-```
-
-```text
-log   : card declined (order 42)
-metrik: 1/1 error
-trace : validate=4ms, charge-card=850ms total=854ms
-```
+| Sinyal | Yang tercatat untuk permintaan yang gagal |
+| --- | --- |
+| Log | card declined (order 42) |
+| Metrik | 1 dari 1 permintaan error |
+| Trace | validate 4 ms, charge-card 850 ms, total 854 ms |
 
 Metrik memberi tahu ada error. Log memberi tahu alasannya: kartu ditolak. Trace memberi tahu bahwa hampir seluruh waktu habis di `charge-card`, bukan di validasi. Tiap sinyal menjawab satu pertanyaan, dan ketiganya saling melengkapi.
 

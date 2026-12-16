@@ -15,24 +15,11 @@ Metrik ialah angka yang direkam berulang sepanjang waktu. Hampir semua metrik ja
 
 Counter ialah angka yang cuma bertambah (atau di-reset ke nol saat proses mulai ulang). Contohnya jumlah permintaan, jumlah error, atau jumlah byte terkirim. Nilai mutlaknya jarang berguna: "seratus juta permintaan sejak server menyala" nggak menjelaskan apa pun. Yang berguna ialah lajunya, yaitu selisih antar-waktu dibagi lamanya.
 
-```js
-const samples = [
-  { second: 0, requests: 1000 },
-  { second: 10, requests: 1500 },
-  { second: 20, requests: 2600 },
-];
-
-for (let i = 1; i < samples.length; i++) {
-  const delta = samples[i].requests - samples[i - 1].requests;
-  const seconds = samples[i].second - samples[i - 1].second;
-  console.log(`detik ${samples[i - 1].second}-${samples[i].second}: ${delta / seconds} permintaan/detik`);
-}
-```
-
-```text
-detik 0-10: 50 permintaan/detik
-detik 10-20: 110 permintaan/detik
-```
+| Detik | Nilai counter | Laju sejak pembacaan sebelumnya |
+| --- | --- | --- |
+| 0 | 1000 | |
+| 10 | 1500 | 50 permintaan/detik |
+| 20 | 2600 | 110 permintaan/detik |
 
 Laju dihitung dari dua pembacaan. Karena counter hanya naik, kamu bisa mengambil sampel kapan saja tanpa kehilangan informasi, dan kalau satu pembacaan terlewat, lajunya tetap bisa dihitung dari yang berikutnya.
 
@@ -44,32 +31,7 @@ Gauge ialah angka yang bisa naik dan turun, mewakili keadaan sesaat: jumlah kone
 
 Untuk hal seperti durasi, rata-rata menyesatkan. Histogram menyimpan jumlah pengamatan di tiap kelompok nilai (bucket), sehingga kamu bisa menghitung persentil nanti. Tiap bucket ialah counter yang menghitung pengamatan yang kurang dari atau sama dengan batasnya.
 
-```js
-class Histogram {
-  constructor(bounds) {
-    this.bounds = bounds;
-    this.counts = bounds.map(() => 0);
-    this.total = 0;
-  }
-
-  observe(value) {
-    this.total++;
-    this.bounds.forEach((bound, i) => {
-      if (value <= bound) this.counts[i]++;
-    });
-  }
-
-  render(name) {
-    const rows = this.bounds.map((b, i) => `${name}_bucket{le="${b}"} ${this.counts[i]}`);
-    rows.push(`${name}_count ${this.total}`);
-    return rows.join('\n');
-  }
-}
-
-const latency = new Histogram([50, 100, 500]);
-for (const ms of [20, 45, 80, 120, 300, 700]) latency.observe(ms);
-console.log(latency.render('request_ms'));
-```
+Enam pengamatan durasi (20, 45, 80, 120, 300, dan 700 ms) menghasilkan keluaran berikut:
 
 ```text
 request_ms_bucket{le="50"} 2

@@ -13,28 +13,14 @@ Trace baru berguna kalau menyambung antar-layanan. Layanan A memanggil B, B mema
 
 Standar W3C Trace Context mendefinisikan header `traceparent` dengan empat bagian yang dipisahkan tanda hubung: versi, id trace, id span pemanggil, dan bendera. Id trace tetap sama di seluruh perjalanan, tapi id span berganti di tiap langkah. Layanan penerima membaca header itu, lalu membuat span anak yang menunjuk ke span pemanggil.
 
-```js
-function parseTraceparent(header) {
-  const match = header.match(/^([0-9a-f]{2})-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/);
-  if (!match) return null;
-  const [, version, traceId, parentSpanId, flags] = match;
-  return { version, traceId, parentSpanId, sampled: (parseInt(flags, 16) & 1) === 1 };
-}
+Contoh header: `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`
 
-const header = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
-console.log(parseTraceparent(header));
-console.log(parseTraceparent('rusak'));
-```
-
-```text
-{
-  version: '00',
-  traceId: '4bf92f3577b34da6a3ce929d0e0e4736',
-  parentSpanId: '00f067aa0ba902b7',
-  sampled: true
-}
-null
-```
+| Bagian | Nilai | Arti |
+| --- | --- | --- |
+| Versi | 00 | Versi format |
+| Id trace | 4bf92f3577b34da6a3ce929d0e0e4736 | Sama di seluruh perjalanan |
+| Id span pemanggil | 00f067aa0ba902b7 | Berganti di tiap langkah |
+| Bendera | 01 | Bit pertama menyala: trace ini direkam |
 
 Bendera terakhir menyimpan keputusan sampling: bit pertamanya bernilai satu kalau trace ini harus direkam. Header yang rusak harus diabaikan dengan aman, bukan membuat layanan error, karena header datang dari luar dan nggak bisa dipercaya.
 
@@ -42,40 +28,18 @@ Bendera terakhir menyimpan keputusan sampling: bit pertamanya bernilai satu kala
 
 Saat memanggil layanan lain, buat span baru untuk panggilan itu, lalu kirim `traceparent` dengan id trace yang sama dan id span baru itu. Hampir semua pustaka observability, seperti OpenTelemetry, melakukannya otomatis untuk klien HTTP yang umum. Yang perlu kamu pastikan ialah semua jalur keluar, termasuk antrean pesan dan tugas terjadwal, ikut membawa konteks. Jalur yang terlewat memutus trace menjadi dua potongan yang nggak saling kenal.
 
-```js
-function nextHeader(incoming) {
-  const parent = incoming.match(/^00-([0-9a-f]{32})-[0-9a-f]{16}-([0-9a-f]{2})$/);
-  const newSpanId = 'b7ad6b7169203331';
-  return `00-${parent[1]}-${newSpanId}-${parent[2]}`;
-}
-
-console.log(nextHeader('00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'));
-```
-
 ```text
-00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
+masuk : 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+keluar: 00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
 ```
 
-Id trace dan bendera tetap sama, tapi id span berganti. Layanan berikutnya akan menjadikannya induk.
+Header yang masuk dan header yang dikirim ke layanan berikutnya ada di atas. Id trace dan bendera tetap sama, tapi id span berganti. Layanan berikutnya akan menjadikannya induk.
 
 ## Sampling
 
 Merekam semua trace mahal: penyimpanan, jaringan, dan sedikit waktu eksekusi. Kebanyakan sistem hanya menyimpan sebagian lewat sampling. Cara termudah ialah head-based sampling: keputusan dibuat di awal, saat permintaan masuk, dan diteruskan lewat bendera tadi. Supaya semua layanan sepakat tanpa berkoordinasi, keputusan dihitung dari id trace.
 
-```js
-function shouldSample(traceId, rate) {
-  const bucket = parseInt(traceId.slice(-4), 16) / 0xffff;
-  return bucket < rate;
-}
-
-const ids = Array.from({ length: 1000 }, (_, i) => (i * 65 % 65536).toString(16).padStart(4, '0').padStart(32, 'a'));
-const kept = ids.filter((id) => shouldSample(id, 0.1)).length;
-console.log(`sampel 10%: ${kept} dari ${ids.length}`);
-```
-
-```text
-sampel 10%: 101 dari 1000
-```
+Misalnya dengan laju 10 persen: empat karakter terakhir id trace diubah menjadi angka 0 sampai 1, dan trace direkam kalau angkanya di bawah 0,1. Dari seribu trace, sekitar seratus terpilih. Layanan mana pun yang menghitung dari id yang sama sampai pada jawaban yang sama.
 
 Kekurangan head-based sampling ialah ia memutuskan sebelum tahu apakah permintaan itu menarik. Trace yang berisi error atau sangat lambat mungkin ikut terbuang. Tail-based sampling menunda keputusan sampai trace selesai dan menyimpan semua yang gagal atau lambat, tapi butuh infrastruktur yang menahan trace sementara. Pendekatan campuran juga umum: sampel acak kecil untuk gambaran umum, ditambah selalu simpan yang error.
 

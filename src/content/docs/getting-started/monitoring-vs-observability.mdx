@@ -23,40 +23,18 @@ Kuncinya ialah merekam kejadian dengan banyak bidang: id pengguna, paket langgan
 
 Daftar kejadian berikut mewakili permintaan pembayaran. Rata-rata durasinya terlihat wajar, tapi ada pola yang tersembunyi.
 
-```js
-const events = [
-  { plan: 'free', region: 'id', ms: 120, ok: true },
-  { plan: 'free', region: 'id', ms: 130, ok: true },
-  { plan: 'pro', region: 'id', ms: 110, ok: true },
-  { plan: 'pro', region: 'sg', ms: 2400, ok: true },
-  { plan: 'pro', region: 'sg', ms: 2600, ok: true },
-  { plan: 'free', region: 'sg', ms: 140, ok: true },
-  { plan: 'pro', region: 'id', ms: 100, ok: true },
-  { plan: 'free', region: 'id', ms: 115, ok: true },
-];
+| Paket | Wilayah | Durasi (ms) |
+| --- | --- | --- |
+| free | id | 120 |
+| free | id | 130 |
+| pro | id | 110 |
+| pro | sg | 2400 |
+| pro | sg | 2600 |
+| free | sg | 140 |
+| pro | id | 100 |
+| free | id | 115 |
 
-const average = events.reduce((sum, e) => sum + e.ms, 0) / events.length;
-console.log('rata-rata:', Math.round(average), 'ms');
-
-function groupAverage(field) {
-  const groups = new Map();
-  for (const e of events) {
-    const key = `${field}=${e[field]}`;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(e.ms);
-  }
-  return [...groups].map(([key, list]) => `${key} ${Math.round(list.reduce((a, b) => a + b) / list.length)} ms`);
-}
-
-console.log(groupAverage('region').join(' | '));
-console.log(groupAverage('plan').join(' | '));
-```
-
-```text
-rata-rata: 714 ms
-region=id 115 ms | region=sg 1713 ms
-plan=free 126 ms | plan=pro 1303 ms
-```
+Rata-rata durasinya 714 ms. Setelah dikelompokkan per wilayah: id 115 ms dan sg 1713 ms. Per paket: free 126 ms dan pro 1303 ms.
 
 Rata-rata 714 ms menyembunyikan bahwa mayoritas permintaan cepat dan sebagian kecil sangat lambat. Pemecahan per wilayah menunjuk ke Singapura, dan per paket menunjuk ke paket pro. Dua sudut itu belum cukup, tapi petunjuknya jelas: pelanggan pro di Singapura. Itu mungkin gerbang pembayaran regional yang bermasalah. Kamu menemukannya karena datanya menyimpan bidang `plan` dan `region`, bukan hanya angka rata-rata.
 
