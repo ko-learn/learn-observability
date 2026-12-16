@@ -1,19 +1,19 @@
 ---
-title: Log Terstruktur
-description: Mengganti log teks bebas dengan log JSON berbidang tetap supaya bisa dicari dan dihitung, memakai level dengan benar, dan menyamarkan data sensitif sebelum tertulis.
+title: "Structured Logs"
+description: "Replace free-text logs with JSON logs that have fixed fields so they can be searched and counted, use levels properly, and mask sensitive data before it is written."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Log teks bebas enak dibaca manusia, tapi sulit dibaca mesin. Saat jumlah baris mencapai jutaan, kamu butuh bertanya ke log seperti bertanya ke database. Log terstruktur membuat itu mungkin.
+Free-text logs are pleasant for people to read, but hard for machines to read. When the line count reaches millions, you need to ask your logs questions the way you ask a database. Structured logs make that possible.
 
-![Ilustrasi untuk bab Log Terstruktur](../../../assets/chapter-art/logs-structured-logs.svg)
+![Illustration for the chapter Structured Logs](../../../assets/chapter-art/logs-structured-logs.svg)
 
-## Dari teks ke JSON
+## From text to JSON
 
-Bandingkan dua cara mencatat kegagalan yang sama. Versi teks menyisipkan nilai ke dalam kalimat. Versi terstruktur menaruh tiap nilai di bidangnya sendiri.
+Compare two ways of recording the same failure. The text version puts the values inside a sentence. The structured version puts each value in its own field.
 
 ```js
 console.log(JSON.stringify({ level: 'error', msg: 'payment failed', orderId: 42 }));
@@ -23,11 +23,11 @@ console.log(JSON.stringify({ level: 'error', msg: 'payment failed', orderId: 42 
 {"level":"error","msg":"payment failed","orderId":42}
 ```
 
-Satu baris, satu objek JSON. Sekarang alat pencari bisa menyaring `level=error`, mengelompokkan per `orderId`, atau menghitung jumlah kegagalan, tanpa menguraikan kalimat dengan ekspresi reguler yang rapuh. Kalau seseorang mengubah kata "failed" menjadi "gagal", pencarianmu nggak rusak karena kamu mencari bidangnya, bukan kalimatnya.
+One line, one JSON object. Now a search tool can filter `level=error`, group by `orderId`, or count failures, without parsing sentences with fragile regular expressions. If someone changes the word "failed" to something else, your search doesn't break, because you search the field, not the sentence.
 
-## Logger kecil yang konsisten
+## A small, consistent logger
 
-Daripada memanggil `console.log` di mana-mana, buat satu logger yang menjamin bentuk yang sama: waktu, level, pesan, dan bidang tambahan. Logger juga bisa mengisi bidang yang selalu dibutuhkan, seperti nama layanan.
+Instead of calling `console.log` everywhere, build one logger that guarantees the same shape: time, level, message, and extra fields. The logger can also fill in fields that are always needed, like the service name.
 
 ```js
 function createLogger(service, write = console.log) {
@@ -51,39 +51,39 @@ logger.error('payment failed', { orderId: 42, reason: 'card_declined' });
 {"time":"2026-01-15T10:00:00Z","level":"error","service":"checkout","msg":"payment failed","orderId":42,"reason":"card_declined"}
 ```
 
-Waktunya sengaja dibuat tetap supaya contoh bisa dicocokkan. Di program nyata, isi dengan `new Date().toISOString()`.
+The time is deliberately fixed so the example output can be matched. In a real program, fill it with `new Date().toISOString()`.
 
-## Level dengan arti yang tegas
+## Levels with a firm meaning
 
-Level memberi tahu seberapa penting sebuah baris. Gunakan dengan disiplin supaya penyaringan bermakna. Error berarti sesuatu gagal dan butuh perhatian. Warn berarti ada yang janggal tapi sistem masih jalan. Info mencatat peristiwa bisnis yang normal. Debug berisi detail untuk pengembang dan biasanya dimatikan di production. Kesalahan umum: mencatat setiap kegagalan yang diharapkan, seperti kata sandi salah, sebagai error, sehingga level error penuh kebisingan dan masalah asli tenggelam.
+Levels tell you how important a line is. Use them with discipline so filtering means something. Error means something failed and needs attention. Warn means something is off but the system is still running. Info records normal business events. Debug holds details for developers and is usually off in production. A common mistake: logging every expected failure, like a wrong password, as an error, so the error level fills with noise and the real problems drown.
 
-## Menyamarkan data sensitif
+## Masking sensitive data
 
-Log sering tersimpan lama, tersalin ke banyak sistem, dan dibaca banyak orang. Jangan menulis kata sandi, token, nomor kartu, atau isi pesan pribadi. Cara paling aman ialah daftar bidang yang disamarkan otomatis di logger.
+Logs are often kept for a long time, copied into many systems, and read by many people. Don't write passwords, tokens, card numbers, or the content of private messages. The safest way is a list of fields that the logger masks automatically.
 
 ```js
 const SECRET_FIELDS = ['password', 'token', 'cardNumber'];
 
 function redact(fields) {
   return Object.fromEntries(
-    Object.entries(fields).map(([key, value]) => [key, SECRET_FIELDS.includes(key) ? '[disamarkan]' : value]),
+    Object.entries(fields).map(([key, value]) => [key, SECRET_FIELDS.includes(key) ? '[masked]' : value]),
   );
 }
 
-console.log(JSON.stringify(redact({ user: 'ani', password: 'rahasia123', token: 'abc' })));
+console.log(JSON.stringify(redact({ user: 'ani', password: 'secret123', token: 'abc' })));
 ```
 
 ```text
-{"user":"ani","password":"[disamarkan]","token":"[disamarkan]"}
+{"user":"ani","password":"[masked]","token":"[masked]"}
 ```
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Agent sering menulis `console.log(request)` atau `console.log(user)` saat debugging dan lupa menghapusnya. Cari log yang mencetak seluruh objek, dan pastikan nggak ada bidang sensitif yang ikut terbawa ke production.
+<Aside type="tip" title="If an AI agent does the work">
+Agents often write `console.log(request)` or `console.log(user)` while debugging and forget to remove it. Look for logs that print a whole object, and make sure no sensitive field gets carried into production.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Log terstruktur menaruh tiap nilai di bidang sendiri, sehingga bisa dicari dan dihitung tanpa menguraikan kalimat.
-- Satu logger bersama menjamin bentuk yang konsisten: waktu, level, layanan, pesan, dan bidang tambahan.
-- Pakai level dengan tegas, dan jangan menandai kegagalan yang diharapkan sebagai error.
-- Samarkan data sensitif otomatis di logger, bukan mengandalkan ingatan penulis kode.
+- Structured logs put each value in its own field, so they can be searched and counted without parsing sentences.
+- One shared logger guarantees a consistent shape: time, level, service, message, and extra fields.
+- Use levels firmly, and don't mark expected failures as errors.
+- Mask sensitive data automatically in the logger, rather than relying on the code author's memory.

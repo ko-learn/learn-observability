@@ -1,6 +1,6 @@
 # Learn Observability
 
-An Indonesian-language website: Memantau sistem di production. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
+An English-language website: Memantau sistem di production. Each chapter provides a concise explanation, small runnable examples together with their expected output, and a summary.
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The site is published at https://ko-learn.github.io/learn-observability/.
 
@@ -23,12 +23,12 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 
 | Folder | Topics |
 |---|---|
-| `getting-started/` | Monitoring dan Observability, Tiga Sinyal Log, Metrik, dan Trace |
-| `logs/` | Log Terstruktur, Correlation ID, Level Log dan Biaya |
-| `metrics/` | Counter, Gauge, dan Histogram, Persentil dan SLO, Metode RED dan USE |
-| `tracing/` | Trace dan Span, Propagasi Konteks dan Sampling, Sampling pada Tracing |
-| `alerts/` | Alert yang Layak Membangunkan Orang, Dashboard yang Menjawab Pertanyaan, On-call dan Runbook |
-| `incidents/` | Menangani Insiden, Postmortem Tanpa Mencari Kambing Hitam |
+| `getting-started/` | Monitoring and Observability, The Three Signals: Logs, Metrics, and Traces |
+| `logs/` | Structured Logs, Correlation IDs, Log Levels and Cost |
+| `metrics/` | Counters, Gauges, and Histograms, Percentiles and SLOs, The RED and USE Methods |
+| `tracing/` | Traces and Spans, Context Propagation and Sampling, Sampling in Tracing |
+| `alerts/` | Alerts Worth Waking Someone For, Dashboards That Answer Questions, On-Call and Runbooks |
+| `incidents/` | Handling Incidents, Postmortems Without Blame |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.
 

@@ -1,55 +1,55 @@
 ---
-title: Tiga Sinyal Log, Metrik, dan Trace
-description: Memahami pembagian tugas log, metrik, dan trace, apa yang dijawab masing-masing, berapa biayanya, dan bagaimana ketiganya dipakai bersama untuk menelusuri satu insiden.
+title: "The Three Signals: Logs, Metrics, and Traces"
+description: "Understand how logs, metrics, and traces divide the work, what each one answers, what each costs, and how the three are used together to trace a single incident."
 sidebar:
   order: 2
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Data observability dikelompokkan menjadi tiga sinyal. Masing-masing menjawab pertanyaan yang berbeda, dengan biaya yang berbeda, dan baru terasa kuat saat dipakai bersama.
+Observability data falls into three signals. Each answers a different question, at a different cost, and they only feel powerful when used together.
 
-![Ilustrasi untuk bab Tiga Sinyal Log, Metrik, dan Trace](../../../assets/chapter-art/getting-started-signals.svg)
+![Illustration for the chapter The Three Signals: Logs, Metrics, and Traces](../../../assets/chapter-art/getting-started-signals.svg)
 
-## Log: apa yang terjadi
+## Logs: what happened
 
-Log ialah catatan kejadian satu per satu, lengkap dengan konteks: "pembayaran untuk pesanan 42 gagal karena kartu ditolak". Log menjawab "apa yang terjadi pada permintaan ini?" dan paling berguna untuk detail dan alasan. Kelemahannya: volumenya besar, dan mencari satu kejadian di antara jutaan baris butuh pencarian yang baik.
+A log is a record of events one by one, with context: "payment for order 42 failed because the card was declined". Logs answer "what happened to this request?" and are most useful for detail and reasons. Their weakness: the volume is big, and finding a single event among millions of lines needs good search.
 
-## Metrik: seberapa sering dan seberapa banyak
+## Metrics: how often and how much
 
-Metrik ialah angka yang dirangkum sepanjang waktu: jumlah permintaan per menit, persentase error, rata-rata penggunaan memori. Karena sudah dirangkum, metrik murah disimpan dan cepat ditampilkan. Metrik menjawab "apakah ada yang salah, dan seberapa besar?" dan cocok untuk dashboard serta peringatan. Kelemahannya: ia kehilangan detail. Angka 2 persen error nggak memberi tahu permintaan mana yang gagal.
+Metrics are numbers summarized over time: requests per minute, percent errors, average memory use. Because they're already summarized, metrics are cheap to store and fast to display. Metrics answer "is something wrong, and how big is it?" and suit dashboards and alerts. Their weakness: they lose detail. A figure of 2 percent errors doesn't tell you which requests failed.
 
-## Trace: ke mana waktu habis
+## Traces: where the time went
 
-Trace mengikuti satu permintaan melintasi beberapa layanan, dengan setiap langkah dicatat sebagai span beserta durasinya. Trace menjawab "di bagian mana permintaan ini menghabiskan waktu?" dan sangat berharga di sistem yang terdiri dari banyak layanan. Kelemahannya: biaya pengumpulannya tinggi, jadi biasanya hanya sebagian permintaan yang direkam.
+A trace follows one request across several services, with every step recorded as a span along with its duration. Traces answer "where did this request spend its time?" and are very valuable in systems made of many services. Their weakness: collecting them is costly, so usually only a share of requests is recorded.
 
-## Satu permintaan, tiga sudut pandang
+## One request, three views
 
-Tabel berikut menunjukkan satu permintaan pembayaran yang gagal, dan apa yang direkam masing-masing sinyal.
+The table below shows one failed payment request, and what each signal recorded.
 
-| Sinyal | Yang tercatat untuk permintaan yang gagal |
+| Signal | What was recorded for the failed request |
 | --- | --- |
 | Log | card declined (order 42) |
-| Metrik | 1 dari 1 permintaan error |
+| Metric | 1 of 1 requests errored |
 | Trace | validate 4 ms, charge-card 850 ms, total 854 ms |
 
-Metrik memberi tahu ada error. Log memberi tahu alasannya: kartu ditolak. Trace memberi tahu bahwa hampir seluruh waktu habis di `charge-card`, bukan di validasi. Tiap sinyal menjawab satu pertanyaan, dan ketiganya saling melengkapi.
+The metric says there was an error. The log says why: the card was declined. The trace says that almost all the time went into `charge-card`, not validation. Each signal answers one question, and the three complement each other.
 
-## Alur investigasi yang umum
+## A common investigation flow
 
-Biasanya kamu mulai dari metrik: peringatan menyala karena persentase error naik. Dari metrik kamu mempersempit: mulai kapan, di layanan mana. Lalu kamu membuka trace dari beberapa permintaan lambat untuk melihat bagian mana yang bermasalah. Terakhir, kamu membaca log permintaan itu untuk mengetahui pesan error dan konteksnya. Supaya perpindahan antar-sinyal mulus, ketiganya harus bisa dihubungkan, biasanya lewat id permintaan atau id trace yang sama. Itu topik bab-bab berikutnya.
+Usually you start from a metric: an alert fires because the error percentage went up. From the metric you narrow down: since when, in which service. Then you open traces of a few slow requests to see which part is the problem. Finally, you read the logs of that request to learn the error message and its context. For moving between signals to be smooth, the three must be linkable, usually through the same request id or trace id. That is the topic of the next chapters.
 
-![Alur investigasi dari metrik ke trace lalu log](../../../assets/diagrams/investigation.svg)
+![Investigation flow from metric to trace to log](../../../assets/diagrams/investigation.svg)
 
-Soal biaya, metrik paling murah, log menengah, dan trace paling mahal. Jangan mulai dengan merekam semuanya. Mulai dari metrik dasar dan log terstruktur, lalu tambahkan trace saat sistemmu cukup terpecah sehingga satu permintaan melewati beberapa layanan.
+On cost, metrics are cheapest, logs are in the middle, and traces are the most expensive. Don't start by recording everything. Start with basic metrics and structured logs, then add traces when your system is split up enough that one request passes through several services.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent menambahkan fitur baru, minta ia sekalian menambahkan satu log terstruktur untuk kegagalan dan satu metrik untuk jumlah serta durasi. Fitur yang jalan di production tanpa sinyal ialah fitur yang akan kamu debug dengan menebak.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent adds a new feature, ask it to also add one structured log for failures and one metric for count and duration. A feature that runs in production with no signals is a feature you will debug by guessing.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Log menjawab apa yang terjadi, metrik menjawab seberapa sering dan seberapa banyak, trace menjawab ke mana waktu habis.
-- Metrik murah dan cocok untuk peringatan. Log kaya detail tapi besar. Trace mahal, jadi biasanya disampel.
-- Investigasi umumnya dari metrik, ke trace, lalu ke log.
-- Hubungkan ketiganya lewat id yang sama supaya perpindahan antar-sinyal mulus.
+- Logs answer what happened, metrics answer how often and how much, and traces answer where the time went.
+- Metrics are cheap and suit alerts. Logs are rich in detail but large. Traces are expensive, so they're usually sampled.
+- An investigation usually goes from metric, to trace, to log.
+- Link the three through the same ids so moving between signals is smooth.

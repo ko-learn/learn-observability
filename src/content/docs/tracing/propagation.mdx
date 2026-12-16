@@ -1,51 +1,51 @@
 ---
-title: Propagasi Konteks dan Sampling
-description: Meneruskan identitas trace antar-layanan lewat header traceparent dengan format W3C, dan memutuskan permintaan mana yang direkam lewat sampling supaya biayanya terkendali.
+title: "Context Propagation and Sampling"
+description: "Pass trace identity between services through the W3C traceparent header, and decide which requests get recorded through sampling so cost stays under control."
 sidebar:
   order: 2
 ---
 
-Trace baru berguna kalau menyambung antar-layanan. Layanan A memanggil B, B memanggil C, dan ketiganya harus tahu bahwa mereka bagian dari satu permintaan yang sama. Itu dicapai dengan meneruskan sedikit informasi lewat header.
+A trace is only useful if it connects across services. Service A calls B, B calls C, and all three must know they are part of the same request. That is done by passing a little information along in a header.
 
-![Ilustrasi untuk bab Propagasi Konteks dan Sampling](../../../assets/chapter-art/tracing-propagation.svg)
+![Illustration for the chapter Context Propagation and Sampling](../../../assets/chapter-art/tracing-propagation.svg)
 
-## Header traceparent
+## The traceparent header
 
-Standar W3C Trace Context mendefinisikan header `traceparent` dengan empat bagian yang dipisahkan tanda hubung: versi, id trace, id span pemanggil, dan bendera. Id trace tetap sama di seluruh perjalanan, tapi id span berganti di tiap langkah. Layanan penerima membaca header itu, lalu membuat span anak yang menunjuk ke span pemanggil.
+The W3C Trace Context standard defines a `traceparent` header with four parts separated by hyphens: version, trace id, caller span id, and flags. The trace id stays the same through the whole journey, but the span id changes at every step. The receiving service reads the header, then creates a child span that points to the caller's span.
 
-Contoh header: `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`
+An example header: `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`
 
-| Bagian | Nilai | Arti |
+| Part | Value | Meaning |
 | --- | --- | --- |
-| Versi | 00 | Versi format |
-| Id trace | 4bf92f3577b34da6a3ce929d0e0e4736 | Sama di seluruh perjalanan |
-| Id span pemanggil | 00f067aa0ba902b7 | Berganti di tiap langkah |
-| Bendera | 01 | Bit pertama menyala: trace ini direkam |
+| Version | 00 | Format version |
+| Trace id | 4bf92f3577b34da6a3ce929d0e0e4736 | Same through the whole journey |
+| Caller span id | 00f067aa0ba902b7 | Changes at every step |
+| Flags | 01 | The first bit is on: this trace is recorded |
 
-Bendera terakhir menyimpan keputusan sampling: bit pertamanya bernilai satu kalau trace ini harus direkam. Header yang rusak harus diabaikan dengan aman, bukan membuat layanan error, karena header datang dari luar dan nggak bisa dipercaya.
+The last flag holds the sampling decision: its first bit is one if this trace should be recorded. A malformed header must be safely ignored, not make the service fail, because the header comes from outside and can't be trusted.
 
-## Menyambung antar-layanan
+## Connecting across services
 
-Saat memanggil layanan lain, buat span baru untuk panggilan itu, lalu kirim `traceparent` dengan id trace yang sama dan id span baru itu. Hampir semua pustaka observability, seperti OpenTelemetry, melakukannya otomatis untuk klien HTTP yang umum. Yang perlu kamu pastikan ialah semua jalur keluar, termasuk antrean pesan dan tugas terjadwal, ikut membawa konteks. Jalur yang terlewat memutus trace menjadi dua potongan yang nggak saling kenal.
+When calling another service, create a new span for that call, then send `traceparent` with the same trace id and that new span id. Almost every observability library, like OpenTelemetry, does this automatically for common HTTP clients. What you need to make sure of is that every outgoing path, including message queues and scheduled jobs, carries the context too. A path that gets missed breaks the trace into two pieces that don't know each other.
 
 ```text
-masuk : 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
-keluar: 00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
+incoming: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+outgoing: 00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
 ```
 
-Header yang masuk dan header yang dikirim ke layanan berikutnya ada di atas. Id trace dan bendera tetap sama, tapi id span berganti. Layanan berikutnya akan menjadikannya induk.
+The incoming header and the header sent to the next service are shown above. The trace id and flags stay the same, but the span id changes. The next service will take it as its parent.
 
 ## Sampling
 
-Merekam semua trace mahal: penyimpanan, jaringan, dan sedikit waktu eksekusi. Kebanyakan sistem hanya menyimpan sebagian lewat sampling. Cara termudah ialah head-based sampling: keputusan dibuat di awal, saat permintaan masuk, dan diteruskan lewat bendera tadi. Supaya semua layanan sepakat tanpa berkoordinasi, keputusan dihitung dari id trace.
+Recording every trace is expensive: storage, network, and a little execution time. Most systems keep only a share through sampling. The easiest way is head-based sampling: the decision is made at the start, when the request comes in, and passed along through the flag above. So that all services agree without coordinating, the decision is computed from the trace id.
 
-Misalnya dengan laju 10 persen: empat karakter terakhir id trace diubah menjadi angka 0 sampai 1, dan trace direkam kalau angkanya di bawah 0,1. Dari seribu trace, sekitar seratus terpilih. Layanan mana pun yang menghitung dari id yang sama sampai pada jawaban yang sama.
+For example, at a 10 percent rate: the last four characters of the trace id are turned into a number from 0 to 1, and the trace is recorded if the number is below 0.1. Out of a thousand traces, about a hundred are selected. Any service that computes from the same id reaches the same answer.
 
-Kekurangan head-based sampling ialah ia memutuskan sebelum tahu apakah permintaan itu menarik. Trace yang berisi error atau sangat lambat mungkin ikut terbuang. Tail-based sampling menunda keputusan sampai trace selesai dan menyimpan semua yang gagal atau lambat, tapi butuh infrastruktur yang menahan trace sementara. Pendekatan campuran juga umum: sampel acak kecil untuk gambaran umum, ditambah selalu simpan yang error.
+The weakness of head-based sampling is that it decides before knowing whether the request is interesting. A trace containing an error or a very slow request may get thrown away. Tail-based sampling postpones the decision until the trace is complete and keeps everything that failed or was slow, but it needs infrastructure that holds traces temporarily. A mixed approach is also common: a small random sample for the general picture, plus always keeping the errors.
 
-## Ringkasan
+## Summary
 
-- Header `traceparent` membawa id trace, id span pemanggil, dan bendera sampling antar-layanan.
-- Pastikan semua jalur keluar, termasuk antrean dan tugas terjadwal, meneruskan konteks. Jalur yang terlewat memutus trace.
-- Sampling mengendalikan biaya. Head-based sederhana, tail-based menyimpan trace yang menarik.
-- Hitung keputusan sampling dari id trace supaya semua layanan sepakat tanpa berkoordinasi.
+- The `traceparent` header carries the trace id, the caller span id, and the sampling flag between services.
+- Make sure every outgoing path, including queues and scheduled jobs, passes the context along. A path that gets missed breaks the trace.
+- Sampling controls cost. Head-based is simple, tail-based keeps the interesting traces.
+- Compute the sampling decision from the trace id so every service agrees without coordinating.

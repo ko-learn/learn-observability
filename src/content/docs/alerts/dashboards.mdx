@@ -1,51 +1,51 @@
 ---
-title: Dashboard yang Menjawab Pertanyaan
-description: Menyusun dashboard di sekitar empat sinyal emas (latensi, lalu lintas, error, saturasi) dan menghitungnya dari catatan permintaan, supaya satu layar cukup untuk menjawab apakah layanan sehat.
+title: "Dashboards That Answer Questions"
+description: "Build a dashboard around the four golden signals (latency, traffic, errors, saturation) and compute them from request records, so one screen is enough to say whether the service is healthy."
 sidebar:
   order: 2
 ---
 
-Dashboard yang penuh puluhan grafik ibarat panel pesawat tanpa label: semua terlihat penting, dan nggak ada yang menjawab "apakah kita baik-baik saja?". Dashboard yang baik dibangun dari pertanyaan, bukan dari metrik yang kebetulan tersedia.
+A dashboard with dozens of charts is like an airplane panel with no labels: everything looks important, and nothing answers "are we okay?". A good dashboard is built from questions, not from whatever metrics happen to be available.
 
-![Ilustrasi untuk bab Dashboard yang Menjawab Pertanyaan](../../../assets/chapter-art/alerts-dashboards.svg)
+![Illustration for the chapter Dashboards That Answer Questions](../../../assets/chapter-art/alerts-dashboards.svg)
 
-## Empat sinyal emas
+## The four golden signals
 
-Panduan SRE dari Google merumuskan empat sinyal yang cukup untuk menilai kesehatan hampir semua layanan yang melayani permintaan:
+Google's SRE guidance names four signals that are enough to judge the health of almost any service that handles requests:
 
-- Latensi: berapa lama permintaan dilayani, dipisahkan antara yang berhasil dan yang gagal.
-- Lalu lintas: berapa banyak permintaan yang masuk.
-- Error: berapa persen permintaan yang gagal.
-- Saturasi: seberapa penuh sumber daya terpenting, seperti CPU, memori, atau koneksi.
+- Latency: how long requests take to serve, kept separate for the ones that succeed and the ones that fail.
+- Traffic: how many requests come in.
+- Errors: what percentage of requests fail.
+- Saturation: how full the most important resource is, like CPU, memory, or connections.
 
-Pemisahan latensi untuk permintaan gagal penting karena error yang cepat bisa menurunkan rata-rata dan menutupi masalah. Permintaan yang langsung ditolak dalam 5 ms nggak berarti sistem cepat.
+Separating latency for failed requests matters because fast errors can pull the average down and hide a problem. A request rejected immediately in 5 ms doesn't mean the system is fast.
 
-## Menghitungnya dari catatan permintaan
+## Computing them from request records
 
-Kalau setiap permintaan sudah dicatat sebagai kejadian kaya, keempat sinyal tinggal dihitung. Contoh ini memakai satu menit catatan: sepuluh permintaan, dua di antaranya gagal dengan status 500 dan 504, dan CPU di 72 persen.
+If every request is already recorded as a rich event, the four signals only need to be computed. This example uses one minute of records: ten requests, two of which failed with status 500 and 504, and CPU at 72 percent.
 
-| Sinyal | Nilai |
+| Signal | Value |
 | --- | --- |
-| Lalu lintas | 10 permintaan/menit |
-| Error | 20% |
-| Latensi p95 | 2100 ms (berhasil), 3000 ms (gagal) |
-| Saturasi | 72% CPU |
+| Traffic | 10 requests/minute |
+| Errors | 20% |
+| Latency p95 | 2100 ms (successful), 3000 ms (failed) |
+| Saturation | 72% CPU |
 
-Empat baris itu sudah memberi gambaran: dua dari sepuluh permintaan gagal, ada ekor lambat, dan CPU belum penuh. Artinya masalahnya bukan kapasitas, melainkan sesuatu yang lain, misalnya dependensi yang lambat. Dashboard yang menunjukkan empat angka ini di bagian atas menjawab pertanyaan pertama dalam beberapa detik.
+Those four rows already give a picture: two of ten requests fail, there is a slow tail, and the CPU isn't full. That means the problem isn't capacity, but something else, such as a slow dependency. A dashboard that shows these four numbers at the top answers the first question in a few seconds.
 
-## Metode RED dan USE
+## The RED and USE methods
 
-Dua kerangka ini membantu memilih apa yang ditampilkan. RED (rate, errors, duration) cocok untuk layanan yang melayani permintaan, dan hampir sama dengan empat sinyal emas tanpa saturasi. USE (utilization, saturation, errors) cocok untuk sumber daya seperti CPU, disk, dan jaringan: seberapa terpakai, seberapa antre, dan seberapa sering gagal. Kombinasinya memberi pandangan dari dua sisi: pengalaman pengguna lewat RED, dan kesehatan mesin lewat USE.
+Two frameworks help choose what to show. RED (rate, errors, duration) suits services that handle requests, and is almost the same as the four golden signals without saturation. USE (utilization, saturation, errors) suits resources like CPU, disk, and network: how much is used, how much is queued, and how often it fails. Together they give a view from two sides: user experience through RED, and machine health through USE.
 
-## Prinsip menyusun
+## Principles for laying it out
 
-Letakkan yang paling penting di atas: apakah layanan sehat menurut SLO. Di bawahnya, pecahan yang membantu memperkecil masalah: per endpoint, per wilayah, per versi. Tulis judul grafik sebagai pertanyaan atau pernyataan ("Persentase permintaan gagal"), bukan nama metrik mentah. Gunakan satuan dan skala yang konsisten, dan tampilkan garis SLO atau ambang di grafik supaya orang tahu apa yang dianggap buruk.
+Put the most important thing at the top: is the service healthy according to the SLO. Below it, the breakdowns that help narrow a problem down: per endpoint, per region, per version. Write chart titles as questions or statements ("Percentage of failed requests"), not raw metric names. Use consistent units and scales, and show the SLO line or threshold on the chart so people know what counts as bad.
 
-Buat satu dashboard per layanan dengan tata letak yang sama, supaya orang yang berpindah dari satu layanan ke layanan lain langsung tahu di mana mencari. Dan hapus grafik yang nggak pernah dilihat. Dashboard yang bertambah tanpa dibersihkan lama-lama jadi gudang metrik.
+Make one dashboard per service with the same layout, so someone moving from one service to another knows where to look right away. And delete charts nobody looks at. A dashboard that grows without cleanup eventually turns into a metric warehouse.
 
-## Ringkasan
+## Summary
 
-- Dashboard dibangun dari pertanyaan, dan satu layar harus menjawab apakah layanan sehat.
-- Empat sinyal emas: latensi, lalu lintas, error, dan saturasi. Pisahkan latensi permintaan sukses dan gagal.
-- RED untuk layanan, USE untuk sumber daya, dan keduanya saling melengkapi.
-- Taruh ringkasan SLO di atas, pecahan di bawah, dan hapus grafik yang nggak pernah dipakai.
+- A dashboard is built from questions, and one screen must answer whether the service is healthy.
+- The four golden signals: latency, traffic, errors, and saturation. Keep latency separate for successful and failed requests.
+- RED for services, USE for resources, and the two complement each other.
+- Put the SLO summary at the top, breakdowns below, and delete charts nobody uses.

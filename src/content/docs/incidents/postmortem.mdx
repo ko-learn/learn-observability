@@ -1,69 +1,69 @@
 ---
-title: Postmortem Tanpa Mencari Kambing Hitam
-description: Menulis postmortem yang fokus pada sistem dan proses, memakai templat tetap, memeriksa kelengkapannya dengan daftar periksa, dan memastikan setiap tindak lanjut punya pemilik dan tenggat.
+title: "Postmortems Without Blame"
+description: "Write postmortems that focus on systems and process, use a fixed template, check completeness with a checklist, and make sure every follow-up has an owner and a deadline."
 sidebar:
   order: 2
 ---
 
-Setelah insiden selesai, pekerjaan yang paling berharga baru dimulai: belajar darinya. Postmortem ialah dokumen yang mencatat apa yang terjadi, kenapa, dan apa yang akan berubah. Tujuannya mencegah masalah serupa, bukan menghukum siapa pun.
+After an incident ends, the most valuable work is just starting: learning from it. A postmortem is a document that records what happened, why, and what will change. Its goal is to prevent similar problems, not to punish anyone.
 
-![Ilustrasi untuk bab Postmortem Tanpa Mencari Kambing Hitam](../../../assets/chapter-art/incidents-postmortem.svg)
+![Illustration for the chapter Postmortems Without Blame](../../../assets/chapter-art/incidents-postmortem.svg)
 
-## Blameless bukan berarti nggak bertanggung jawab
+## Blameless doesn't mean not accountable
 
-Prinsip blameless berangkat dari pengamatan: orang jarang membuat kesalahan karena ceroboh. Mereka membuat keputusan yang masuk akal berdasarkan informasi yang mereka punya pada saat itu. Kalau seseorang menghapus tabel yang salah, pertanyaannya bukan "siapa yang ceroboh?", melainkan "kenapa sistem mengizinkan satu perintah menghapus data produksi tanpa konfirmasi?". Kalau yang dihukum ialah orangnya, tim belajar menyembunyikan masalah, dan insiden berikutnya makin sulit dipahami.
+The blameless principle starts from an observation: people rarely make mistakes out of carelessness. They make reasonable decisions based on the information they had at the time. If someone deletes the wrong table, the question isn't "who was careless?", but "why did the system allow one command to delete production data without confirmation?". If the person is the one punished, the team learns to hide problems, and the next incident becomes harder to understand.
 
-Tanggung jawab tetap ada, tapi bentuknya tindak lanjut yang jelas: siapa memperbaiki apa, dan kapan.
+Accountability is still there, but in the form of clear follow-ups: who fixes what, and when.
 
-## Templat yang tetap
+## A fixed template
 
-Templat yang sama untuk setiap insiden membuat postmortem mudah ditulis dan dibandingkan. Bagian yang berguna: ikhtisar dan dampak, linimasa, akar masalah dan faktor penyumbang, apa yang berjalan baik, apa yang berjalan buruk, dan tindak lanjut.
+The same template for every incident makes postmortems easy to write and compare. Useful sections: summary and impact, timeline, root cause and contributing factors, what went well, what went badly, and follow-ups.
 
 ```md title="postmortem.md"
-# Postmortem: pembayaran gagal 14 Januari
+# Postmortem: payments failed on January 14
 
-## Ikhtisar
-Rilis v2.4 mengubah format kunci cache. Selama 29 menit, 20% pembayaran gagal.
+## Overview
+Release v2.4 changed the cache key format. For 29 minutes, 20% of payments failed.
 
-## Dampak
-Sekitar 1.800 pembayaran gagal. Tidak ada data hilang.
+## Impact
+About 1,800 payments failed. No data was lost.
 
-## Linimasa
-- 14:00 rilis dipasang
-- 14:20 alert menyala
-- 14:41 pulih setelah rilis dikembalikan
+## Timeline
+- 14:00 release deployed
+- 14:20 alert fires
+- 14:41 recovered after the release was rolled back
 
-## Akar masalah
-Format kunci cache baru nggak kompatibel dengan entri lama, dan nggak ada tes yang memuat cache berisi data versi sebelumnya.
+## Root cause
+The new cache key format was not compatible with old entries, and no test loaded a cache holding data from the previous version.
 
-## Tindak lanjut
-- [ ] Tambah tes kompatibilitas cache lintas versi (pemilik: ani, tenggat: 2026-02-01)
-- [ ] Rilis bertahap 5% sebelum 100% (pemilik: budi, tenggat: 2026-02-15)
-- [ ] Perbaiki alert supaya menyala dalam 5 menit (tenggat: 2026-02-10)
+## Follow-ups
+- [ ] Add a cache compatibility test across versions (owner: ani, due: 2026-02-01)
+- [ ] Staged rollout at 5% before 100% (owner: budi, due: 2026-02-15)
+- [ ] Fix the alert so it fires within 5 minutes (due: 2026-02-10)
 ```
 
-Perhatikan bagian akar masalah. Ia menyebut kondisi sistem, bukan nama orang yang merilisnya. Dan perhatikan juga bahwa tindak lanjut ketiga belum punya pemilik. Itu persis jenis kekurangan yang perlu ditangkap.
+Look at the root cause section. It names a condition of the system, not the name of the person who shipped it. And note too that the third follow-up has no owner yet. That is exactly the kind of gap that needs to be caught.
 
-## Memeriksa kelengkapan
+## Checking completeness
 
-Postmortem yang bagus hanya berguna kalau tindak lanjutnya dikerjakan. Dua pemeriksaan sederhana sebelum postmortem diterbitkan.
+A good postmortem is only useful if its follow-ups get done. Two simple checks before the postmortem is published.
 
-| Pemeriksaan | Hasil pada contoh |
+| Check | Result on the example |
 | --- | --- |
-| Semua bagian wajib ada (ikhtisar, dampak, linimasa, akar masalah, tindak lanjut) | Lengkap |
-| Tiap tindak lanjut punya pemilik | Belum: "Perbaiki alert supaya menyala dalam 5 menit" |
+| All required sections are present (summary, impact, timeline, root cause, follow-ups) | Complete |
+| Every follow-up has an owner | Not yet: "Fix the alert so it fires within 5 minutes" |
 
-Pemeriksaan kedua menangkap tindak lanjut tanpa pemilik. Tindak lanjut tanpa pemilik hampir pasti nggak dikerjakan, karena semua orang mengira orang lain yang akan melakukannya. Masukkan pemeriksaan ini ke daftar periksa peninjauan dokumen, atau otomatiskan lewat CI kalau timmu sudah punya alurnya.
+The second check catches follow-ups without an owner. A follow-up without an owner almost certainly won't get done, because everyone assumes someone else will do it. Put this check in the document review checklist, or automate it through CI if your team already has the flow for it.
 
-## Akar masalah ialah jaringan, bukan satu titik
+## The root cause is a web, not a single point
 
-Metode "lima kali kenapa" membantu menggali lebih dalam, tapi jangan berhenti di satu jawaban. Insiden jarang punya satu penyebab. Biasanya ada beberapa faktor yang kebetulan bertemu: perubahan berisiko, tes yang nggak mencakup kasusnya, alert yang lambat, dan rilis yang langsung ke semua pengguna. Catat semuanya sebagai faktor penyumbang. Tiap faktor ialah peluang perbaikan.
+The "five whys" method helps dig deeper, but don't stop at one answer. An incident rarely has one cause. Usually several factors happen to meet: a risky change, a test that didn't cover the case, a slow alert, and a release that went to all users at once. Record all of them as contributing factors. Each factor is a chance to improve.
 
-Bagikan postmortem secara luas dan bahas di pertemuan singkat. Insiden yang dipelajari seluruh tim melindungi lebih banyak orang daripada insiden yang tersimpan di folder satu orang.
+Share the postmortem widely and discuss it in a short meeting. An incident the whole team learns from protects more people than one stored in someone's personal folder.
 
-## Ringkasan
+## Summary
 
-- Postmortem blameless bertanya kenapa sistem mengizinkan kesalahan, bukan siapa yang salah.
-- Pakai templat tetap: ikhtisar, dampak, linimasa, akar masalah, dan tindak lanjut.
-- Setiap tindak lanjut butuh pemilik dan tenggat. Daftar periksa sederhana bisa memastikannya.
-- Insiden jarang punya satu penyebab. Catat semua faktor penyumbang dan bagikan hasilnya.
+- A blameless postmortem asks why the system allowed the mistake, not who made it.
+- Use a fixed template: summary, impact, timeline, root cause, and follow-ups.
+- Every follow-up needs an owner and a deadline. A simple checklist can make sure of that.
+- An incident rarely has a single cause. Record every contributing factor and share the results.

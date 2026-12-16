@@ -1,57 +1,57 @@
 ---
-title: Menangani Insiden
-description: Menjalankan respons insiden dengan peran yang jelas, tingkat keparahan, prioritas memulihkan sebelum mencari akar masalah, dan pencatatan linimasa yang menghasilkan metrik waktu deteksi dan pemulihan.
+title: "Handling Incidents"
+description: "Run incident response with clear roles, severity levels, a priority on restoring service before finding the root cause, and a timeline that yields time-to-detect and time-to-recover metrics."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Insiden ialah saat layanan memburuk di luar batas yang bisa diterima. Respons yang baik nggak bergantung pada orang paling jenius yang kebetulan bangun. Ia bergantung pada kebiasaan yang jelas dan bisa diulang, sehingga siapa pun yang sedang jaga bisa menjalankannya.
+An incident is when a service gets worse than the acceptable limit. A good response doesn't depend on the most brilliant person who happens to be awake. It depends on clear, repeatable habits, so whoever is on call can carry it out.
 
-![Ilustrasi untuk bab Menangani Insiden](../../../assets/chapter-art/incidents-incident-response.svg)
+![Illustration for the chapter Handling Incidents](../../../assets/chapter-art/incidents-incident-response.svg)
 
-## Pulihkan dulu, cari sebabnya kemudian
+## Restore first, find the cause later
 
-Kesalahan paling umum di tengah insiden ialah sibuk mencari akar masalah saat pengguna masih terdampak. Tujuan pertama ialah mengurangi dampak, apa pun caranya: kembalikan rilis terakhir, matikan fitur lewat flag, alihkan lalu lintas ke wilayah sehat, atau tambah kapasitas. Mitigasi nggak harus memperbaiki penyebabnya. Kalau rilis jam sepuluh dicurigai, mengembalikannya lebih cepat daripada membaca kodenya. Akar masalah diselidiki setelah layanan pulih.
+The most common mistake in the middle of an incident is to get busy hunting for the root cause while users are still affected. The first goal is to reduce the impact by any means: roll back the last release, switch a feature off with a flag, shift traffic to a healthy region, or add capacity. Mitigation doesn't have to fix the cause. If the ten o'clock release is suspected, rolling it back is faster than reading the code. The root cause is investigated after the service recovers.
 
-![Tahapan penanganan insiden](../../../assets/diagrams/incident-flow.svg)
+![Stages of handling an incident](../../../assets/diagrams/incident-flow.svg)
 
-## Peran yang jelas
+## Clear roles
 
-Saat banyak orang bergabung, kekacauan lebih berbahaya daripada masalahnya sendiri. Tetapkan peran, walau satu orang memegang dua peran di tim kecil. Incident commander mengoordinasi dan memutuskan, tanpa ikut memperbaiki langsung. Penyidik teknis mencari dan menerapkan mitigasi. Juru komunikasi memperbarui pemangku kepentingan dan pengguna secara berkala. Pencatat menulis linimasa. Dengan pembagian ini, orang yang sedang berpikir keras nggak harus terganggu oleh pertanyaan "bagaimana statusnya?".
+When many people join, chaos is more dangerous than the problem itself. Set roles, even if one person holds two roles on a small team. The incident commander coordinates and decides, without helping fix things directly. The technical investigator finds and applies the mitigation. The communicator updates stakeholders and users regularly. The scribe writes the timeline. With this split, the person thinking hard doesn't have to be interrupted by "what's the status?".
 
-## Tingkat keparahan
+## Severity levels
 
-Tetapkan skala sederhana supaya semua orang sepakat seberapa serius sebuah insiden dan siapa yang dibangunkan. Misalnya SEV1 untuk layanan utama mati atau data terancam, SEV2 untuk fitur penting rusak atau sebagian pengguna terdampak, dan SEV3 untuk gangguan kecil yang bisa menunggu jam kerja. Tingkat keparahan menentukan seberapa cepat respons dan seberapa luas komunikasinya, dan bisa dinaikkan atau diturunkan seiring informasi bertambah.
+Set a simple scale so everyone agrees how serious an incident is and who gets woken up. For example, SEV1 for a main service down or data at risk, SEV2 for an important feature broken or part of the users affected, and SEV3 for a small disruption that can wait for working hours. Severity decides how fast the response is and how wide the communication goes, and it can be raised or lowered as information comes in.
 
-## Mencatat linimasa
+## Keeping a timeline
 
-Tulis setiap peristiwa penting beserta waktunya sambil insiden berjalan: kapan mulai, kapan terdeteksi, kapan mitigasi diterapkan, kapan pulih. Catatan ini jadi bahan postmortem, dan dari situ dua angka penting bisa dihitung: waktu hingga terdeteksi dan waktu hingga pulih.
+Write down every important event with its time while the incident runs: when it started, when it was detected, when mitigation was applied, when it recovered. This record becomes the material for the postmortem, and from it two important numbers can be computed: time to detect and time to recover.
 
-| Waktu | Kejadian |
+| Time | Event |
 | --- | --- |
-| 14:00 | rilis v2.4 dipasang |
-| 14:12 | error mulai naik (pengguna terdampak) |
-| 14:20 | alert menyala, jaga mengakui |
-| 14:35 | rilis v2.4 dikembalikan |
-| 14:41 | error kembali normal |
+| 14:00 | release v2.4 deployed |
+| 14:12 | errors start rising (users affected) |
+| 14:20 | alert fires, on-call acknowledges |
+| 14:35 | release v2.4 rolled back |
+| 14:41 | errors back to normal |
 
-Dari linimasa itu: waktu terdeteksi 8 menit (14:12 ke 14:20), waktu mitigasi 15 menit setelah terdeteksi (14:20 ke 14:35), dan total terdampak 29 menit (14:12 ke 14:41).
+From that timeline: time to detect is 8 minutes (14:12 to 14:20), time to mitigate is 15 minutes after detection (14:20 to 14:35), and the total time affected is 29 minutes (14:12 to 14:41).
 
-Dari angka itu terlihat di mana waktu paling banyak hilang. Delapan menit sebelum alert menyala menunjuk ke deteksi yang bisa diperbaiki. Lima belas menit antara deteksi dan mitigasi menunjuk ke proses memutuskan dan menerapkan pengembalian. Tanpa linimasa, perbaikan hanya berdasar perasaan.
+Those numbers show where the most time was lost. Eight minutes before the alert fired points to detection that can be improved. Fifteen minutes between detection and mitigation points to the process of deciding and applying the rollback. Without a timeline, improvement is based only on feelings.
 
-## Komunikasi
+## Communication
 
-Beri pembaruan berkala walau belum ada kabar baru, misalnya setiap tiga puluh menit: "kami masih menyelidiki, dampaknya masih sama, pembaruan berikutnya pukul 15.00". Diam membuat orang menebak yang terburuk. Tulis dengan jujur, jelas, dan tanpa jargon, karena pembacanya sering bukan teknisi.
+Give regular updates even if there is no new news, for example every thirty minutes: "we are still investigating, the impact is unchanged, next update at 15:00". Silence makes people guess the worst. Write honestly, clearly, and without jargon, because the readers often aren't engineers.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent ikut membantu saat insiden, batasi ke tugas yang aman: merangkum log, menyusun linimasa, atau mengusulkan hipotesis. Jangan biarkan ia menerapkan mitigasi di production tanpa persetujuan manusia yang bertanggung jawab, karena tindakan yang salah bisa memperburuk insiden.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent helps during an incident, limit it to safe tasks: summarizing logs, drafting the timeline, or proposing hypotheses. Don't let it apply mitigation in production without approval from the responsible human, because a wrong action can make the incident worse.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Prioritaskan mengurangi dampak. Cari akar masalah setelah layanan pulih.
-- Tetapkan peran: incident commander, penyidik, juru komunikasi, dan pencatat.
-- Pakai skala keparahan sederhana untuk menentukan kecepatan dan cakupan respons.
-- Catat linimasa dan hitung waktu deteksi serta pemulihan, lalu beri pembaruan berkala yang jujur.
+- Put reducing impact first. Find the root cause after the service recovers.
+- Set roles: incident commander, investigator, communicator, and scribe.
+- Use a simple severity scale to decide how fast and how wide the response is.
+- Keep a timeline and compute time to detect and recover, then give honest regular updates.

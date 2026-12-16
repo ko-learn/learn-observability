@@ -1,23 +1,23 @@
 ---
-title: Level Log dan Biaya
-description: Memilih level log yang tepat, menjaga volume tetap terkendali, dan memahami kenapa log yang berlebihan membuat penyelidikan lebih sulit sekaligus lebih mahal.
+title: "Log Levels and Cost"
+description: "Choose the right log level, keep volume under control, and understand why excessive logging makes investigations both harder and more expensive."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Log ialah alat yang paling sering disalahgunakan. Terlalu sedikit, kamu buta saat insiden. Terlalu banyak, kamu tenggelam dan membayar mahal untuk menyimpan kebisingan. Level log ialah alat untuk mengatur keseimbangannya.
+Logging is the most misused tool. Too little, and you are blind during an incident. Too much, and you drown and pay a lot to store noise. Log levels are the tool for managing that balance.
 
-![Ilustrasi untuk bab Level Log dan Biaya](../../../assets/chapter-art/logs-log-levels-cost.svg)
+![Illustration for the chapter Log Levels and Cost](../../../assets/chapter-art/logs-log-levels-cost.svg)
 
-## Arti tiap level
+## What each level means
 
-Pakai level secara konsisten. ERROR berarti sesuatu gagal dan butuh perhatian: permintaan gagal, data nggak bisa disimpan. WARN berarti ada yang aneh tapi sistem tetap jalan: percobaan ulang berhasil, kapasitas hampir penuh. INFO mencatat peristiwa bermakna dalam alur normal: layanan mulai, pesanan dibuat. DEBUG berisi detail untuk pengembang, dan biasanya dimatikan di produksi.
+Use levels consistently. ERROR means something failed and needs attention: a request failed, data couldn't be saved. WARN means something odd happened but the system keeps going: a retry succeeded, capacity is nearly full. INFO records meaningful events in the normal flow: the service started, an order was created. DEBUG holds details for developers, and is usually turned off in production.
 
-## Salah level, salah arah
+## The wrong level points the wrong way
 
-Dua kesalahan umum. Pertama, memakai ERROR untuk hal yang bukan error, seperti pengguna salah memasukkan kata sandi. Itu bukan masalah sistem, dan membanjiri level ERROR membuat error asli tertutup. Kedua, memakai INFO untuk setiap langkah kecil dalam perulangan, yang melipatgandakan volume tanpa nilai.
+Two common mistakes. First, using ERROR for things that aren't errors, like a user typing the wrong password. That isn't a system problem, and flooding the ERROR level buries the real errors. Second, using INFO for every small step in a loop, which multiplies the volume with no value.
 
 ```js
 const levels = { ERROR: 3, WARN: 2, INFO: 1, DEBUG: 0 };
@@ -29,23 +29,23 @@ function makeLogger(minLevel) {
 }
 
 const log = makeLogger('INFO');
-log('DEBUG', 'memeriksa cache untuk user 7');
-log('INFO', 'pesanan A1 dibuat');
-log('WARN', 'percobaan ulang ke-2 ke penyedia pembayaran');
-log('ERROR', 'pesanan A2 gagal disimpan');
+log('DEBUG', 'checking cache for user 7');
+log('INFO', 'order A1 created');
+log('WARN', 'retry 2 to the payment provider');
+log('ERROR', 'order A2 failed to save');
 ```
 
 ```text
-[INFO] pesanan A1 dibuat
-[WARN] percobaan ulang ke-2 ke penyedia pembayaran
-[ERROR] pesanan A2 gagal disimpan
+[INFO] order A1 created
+[WARN] retry 2 to the payment provider
+[ERROR] order A2 failed to save
 ```
 
-Dengan ambang INFO, baris DEBUG disaring. Di produksi kamu bisa menurunkan ambang ke DEBUG sementara untuk menyelidiki masalah, lalu mengembalikannya. Kemampuan mengubah level tanpa deploy ulang sangat berguna.
+With the threshold at INFO, DEBUG lines are filtered out. In production you can temporarily lower the threshold to DEBUG to investigate a problem, then put it back. Being able to change the level without redeploying is very useful.
 
-## Menghitung biaya volume
+## Calculating the cost of volume
 
-Volume log mudah membengkak tanpa terasa. Satu baris 200 byte per permintaan, di 1.000 permintaan per detik, menghasilkan sekitar 17 GB per hari. Dikalikan jumlah baris per permintaan dan jumlah layanan, tagihan penyimpanan dan pencarian naik cepat.
+Log volume balloons easily without being noticed. One 200-byte line per request, at 1,000 requests per second, produces about 17 GB per day. Multiply that by the number of lines per request and the number of services, and the storage and search bill rises fast.
 
 ```js
 const bytesPerLine = 200;
@@ -54,26 +54,26 @@ const linesPerRequest = 5;
 const secondsPerDay = 86_400;
 
 const gbPerDay = (bytesPerLine * requestsPerSecond * linesPerRequest * secondsPerDay) / 1e9;
-console.log('GB per hari:', gbPerDay.toFixed(1));
+console.log('GB per day:', gbPerDay.toFixed(1));
 ```
 
 ```text
-GB per hari: 86.4
+GB per day: 86.4
 ```
 
-Lima baris per permintaan menghasilkan sekitar 86 GB sehari dari satu layanan. Mengurangi menjadi satu baris informatif per permintaan memangkasnya jadi seperlima.
+Five lines per request produce about 86 GB a day from a single service. Cutting that to one informative line per request trims it to a fifth.
 
-## Cara menekan biaya tanpa buta
+## How to cut cost without going blind
 
-Catat satu baris ringkas per permintaan yang memuat hasil, durasi, dan id, bukan setiap langkah. Sampling untuk log yang berulang dan nggak penting. Simpan log panas yang bisa dicari selama beberapa hari, dan arsipkan sisanya dengan biaya lebih murah. Jangan mencatat data sensitif apa pun, karena log sering dibaca banyak orang.
+Write one compact line per request that holds the outcome, the duration, and the id, rather than every step. Sample logs that repeat and don't matter. Keep hot logs that can be searched for a few days, and archive the rest at a lower cost. Never log sensitive data, because logs are often read by many people.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Periksa kode agent untuk log di dalam perulangan panas, ERROR untuk hal biasa, dan data pribadi yang ikut tercetak. Minta satu baris ringkas per permintaan dan ambang level yang bisa diubah lewat konfigurasi.
+<Aside type="tip" title="If an AI agent does the work">
+Check the agent's code for logs inside hot loops, ERROR used for ordinary events, and personal data that gets printed. Ask for one compact line per request and a level threshold that can be changed through configuration.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Pakai level secara konsisten: ERROR untuk kegagalan, WARN untuk keanehan, INFO untuk peristiwa bermakna, DEBUG untuk detail.
-- Level yang salah menutupi error asli dengan kebisingan.
-- Hitung volume log, karena biayanya cepat membengkak.
-- Catat satu baris ringkas per permintaan, buat level bisa diubah, dan jangan mencatat data sensitif.
+- Use levels consistently: ERROR for failures, WARN for oddities, INFO for meaningful events, DEBUG for details.
+- A wrong level hides real errors under noise.
+- Calculate log volume, because the cost grows fast.
+- Write one compact line per request, make the level changeable, and never log sensitive data.

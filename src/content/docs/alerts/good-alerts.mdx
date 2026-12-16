@@ -1,61 +1,61 @@
 ---
-title: Alert yang Layak Membangunkan Orang
-description: Merancang alert yang berbasis gejala dan SLO alih-alih penyebab, memakai durasi dan burn rate untuk mengurangi alarm palsu, dan menyertakan runbook supaya penerima tahu langkah pertama.
+title: "Alerts Worth Waking Someone For"
+description: "Design alerts based on symptoms and SLOs rather than causes, use duration and burn rate to cut false alarms, and include a runbook so the receiver knows the first step."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Alert yang buruk lebih berbahaya daripada nggak ada alert. Setelah beberapa kali dibangunkan tengah malam oleh peringatan yang ternyata nggak penting, orang mulai mengabaikannya, dan suatu hari peringatan yang sungguhan ikut terabaikan.
+A bad alert is more dangerous than no alert. After being woken at midnight a few times by warnings that turned out to be unimportant, people start ignoring them, and one day a real warning gets ignored too.
 
-![Ilustrasi untuk bab Alert yang Layak Membangunkan Orang](../../../assets/chapter-art/alerts-good-alerts.svg)
+![Illustration for the chapter Alerts Worth Waking Someone For](../../../assets/chapter-art/alerts-good-alerts.svg)
 
-## Peringatkan gejala, bukan penyebab
+## Alert on symptoms, not causes
 
-Gejala ialah hal yang dirasakan pengguna: halaman lambat, pembayaran gagal, layanan nggak bisa dibuka. Penyebab ialah hal teknis di baliknya: CPU tinggi, disk hampir penuh, satu server mati. Peringatan berbasis gejala menyala hanya saat pengguna benar-benar terdampak, dan itu satu-satunya hal yang layak membangunkan orang. CPU tinggi yang nggak membuat siapa pun menunggu lebih lama ialah informasi, bukan keadaan darurat.
+A symptom is something the user feels: a slow page, a failed payment, a service that won't open. A cause is the technical thing behind it: high CPU, a nearly full disk, one server down. A symptom-based alert fires only when users are really affected, and that is the only thing worth waking someone for. High CPU that doesn't make anyone wait longer is information, not an emergency.
 
-![Dari gejala pengguna sampai tindakan](../../../assets/diagrams/alert-chain.svg)
+![From user symptom to action](../../../assets/diagrams/alert-chain.svg)
 
-Peringatan penyebab tetap berguna sebagai tiket untuk jam kerja ("disk 85 persen, bersihkan minggu ini"), tapi jangan dikirim ke telepon orang di tengah malam. Pisahkan jalurnya: halaman untuk yang butuh tindakan sekarang, tiket untuk yang bisa menunggu.
+Cause alerts still work as tickets for working hours, but keep them off someone's phone at night. Page for what needs action now, ticket for what can wait.
 
-## Durasi mengurangi alarm palsu
+## Duration reduces false alarms
 
-Lonjakan sesaat sering hilang dengan sendirinya. Peringatan yang menyala pada satu pembacaan buruk akan sering salah. Tambahkan syarat durasi: kondisi harus bertahan selama beberapa pembacaan berturut-turut sebelum alarm menyala.
+Short spikes often go away on their own. An alert that fires on a single bad reading will often be wrong. Add a duration condition: the condition must last for several readings in a row before the alarm fires.
 
-| Langkah | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Error (%) | 0,5 | 0,4 | 6 | 0,6 | 0,5 | 5 | 7 | 8 | 9 | 0,5 |
+| Errors (%) | 0.5 | 0.4 | 6 | 0.6 | 0.5 | 5 | 7 | 8 | 9 | 0.5 |
 
-Dengan ambang 5 persen: aturan tanpa durasi menyala pada langkah 2, tapi aturan yang menahan 3 langkah berturut-turut menyala pada langkah 8.
+With a 5 percent threshold: the rule without a duration fires at step 2, but the rule that waits for 3 steps in a row fires at step 8.
 
-Aturan tanpa durasi menyala pada lonjakan tunggal di langkah 2, yang hilang sendiri. Aturan dengan durasi menunggu sampai kondisinya bertahan dan menyala di langkah 8, saat masalah memang nyata. Harganya: alarm terlambat beberapa langkah. Imbangi durasi dengan seberapa cepat kamu perlu tahu.
+The rule without a duration fires on the single spike at step 2, which goes away by itself. The rule with a duration waits until the condition holds and fires at step 8, when the problem is real. The price: the alarm comes a few steps late.
 
-## Burn rate dari SLO
+## Burn rate from the SLO
 
-Cara yang lebih matang ialah memperingatkan berdasarkan seberapa cepat error budget terbakar. Kalau budget sebulan habis dalam dua jam, itu darurat. Kalau habis perlahan sepanjang bulan, cukup tiket. Burn rate 1 berarti budget habis tepat di akhir periode, dan burn rate 14 berarti habis dalam sekitar dua hari.
+A more mature approach is to alert on how fast the error budget is burning. If a month's budget is gone in two hours, that is an emergency. If it drains slowly across the month, a ticket is enough. A burn rate of 1 means the budget runs out exactly at the end of the period, and a burn rate of 14 means it runs out in about two days.
 
-| Error | Burn rate (SLO 99,9%) |
+| Errors | Burn rate (99.9% SLO) |
 | --- | --- |
-| 0,1% | 1 |
-| 1,44% | 14,4 |
-| 0,05% | 0,5 |
+| 0.1% | 1 |
+| 1.44% | 14.4 |
+| 0.05% | 0.5 |
 
-Dengan SLO 99,9 persen, error sebesar 0,1 persen berarti burn rate 1, kecepatan yang tepat habis di akhir bulan. Error 1,44 persen berarti burn rate 14,4: budget sebulan habis dalam sekitar dua hari, dan itu layak membangunkan seseorang. Kombinasi dua jendela waktu, satu pendek dan satu panjang, menjaga alert tetap cepat tapi nggak berisik.
+With a 99.9 percent SLO, an error rate of 0.1 percent means a burn rate of 1, exactly the speed that runs out at the end of the month. An error rate of 1.44 percent means a burn rate of 14.4: a month's budget gone in about two days, and that is worth waking someone. Combining two time windows, one short and one long, keeps alerts fast but not noisy.
 
-## Setiap alert butuh tindakan
+## Every alert needs an action
 
-Sebelum membuat alert, jawab: apa yang akan dilakukan penerimanya? Kalau jawabannya "melihat dulu", itu dashboard, bukan alert. Sertakan di pesan alert: apa yang terjadi, seberapa parah, dan tautan ke runbook, yaitu dokumen singkat berisi langkah pertama untuk memeriksa dan memulihkan. Runbook yang jelas memungkinkan orang yang baru bergabung menangani alarm pukul tiga pagi tanpa panik.
+Before creating an alert, answer: what will the receiver do? If the answer is "look first", that is a dashboard, not an alert. Put in the alert message: what happened, how bad it is, and a link to the runbook, a short document with the first steps to check and recover. A clear runbook lets a new person handle a three a.m. alarm without panic.
 
-Tinjau alert secara berkala. Kalau sebuah alert sering menyala tapi nggak memicu tindakan, hapus atau ubah. Alert yang bising ialah utang yang dibayar dengan kepercayaan tim.
+Review alerts regularly, and delete the ones that fire often but never lead to action.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Agent senang membuat banyak alert berbasis ambang tanpa memikirkan siapa yang menerimanya. Minta setiap alert disertai tiga hal: gejala pengguna yang diwakilinya, tindakan pertama penerimanya, dan alasan nilai ambangnya.
+<Aside type="tip" title="If an AI agent does the work">
+Agents like creating many threshold-based alerts without thinking about who receives them. Ask for every alert to come with three things: the user symptom it represents, the receiver's first action, and the reason for the threshold value.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Peringatkan gejala yang dirasakan pengguna. Penyebab teknis cukup jadi tiket untuk jam kerja.
-- Syarat durasi mengurangi alarm palsu dari lonjakan sesaat, dengan harga alarm yang sedikit terlambat.
-- Burn rate dari SLO membedakan masalah darurat dari kebocoran pelan.
-- Setiap alert butuh tindakan yang jelas dan runbook. Hapus alert yang bising.
+- Alert on symptoms that users feel. Technical causes can just be tickets for working hours.
+- A duration condition cuts false alarms from brief spikes, at the cost of a slightly late alarm.
+- Burn rate from the SLO tells an emergency from a slow leak.
+- Every alert needs a clear action and a runbook. Delete noisy alerts.

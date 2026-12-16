@@ -1,19 +1,19 @@
 ---
-title: Sampling pada Tracing
-description: Menyimpan sebagian trace saja demi biaya dengan sampling di awal dan sampling di akhir, serta cara memastikan trace yang paling berguna, yaitu yang lambat dan yang gagal, tetap tersimpan.
+title: "Sampling in Tracing"
+description: "Keep only some traces to save cost with head sampling and tail sampling, and how to make sure the most useful traces, the slow ones and the failed ones, are still kept."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Setiap permintaan menghasilkan trace, dan di sistem sibuk jumlahnya sangat besar. Menyimpan semuanya mahal dalam penyimpanan dan jaringan. Sampling berarti hanya menyimpan sebagian, dengan harapan yang tersimpan cukup mewakili.
+Every request produces a trace, and in a busy system the number is huge. Keeping all of them is expensive in storage and network. Sampling means keeping only some, hoping that what's kept is representative enough.
 
-![Ilustrasi untuk bab Sampling pada Tracing](../../../assets/chapter-art/tracing-sampling.svg)
+![Illustration for the chapter Sampling in Tracing](../../../assets/chapter-art/tracing-sampling.svg)
 
-## Sampling di awal
+## Head sampling
 
-Pada head sampling, keputusan menyimpan atau membuang dibuat di awal permintaan, sebelum diketahui bagaimana hasilnya. Cara termudah ialah memilih persentase tetap, misalnya satu dari seratus. Keputusan itu diteruskan ke semua layanan dalam alur, sehingga trace tersimpan lengkap atau nggak sama sekali.
+In head sampling, the decision to keep or drop is made at the start of the request, before anyone knows how it will turn out. The easiest way is to pick a fixed percentage, for example one in a hundred. The decision is passed to every service in the flow, so a trace is kept completely or not at all.
 
 ```js
 function headSample(traceId, percent) {
@@ -26,20 +26,20 @@ for (let i = 0; i < 10_000; i++) {
   const traceId = (i * 2654435761 % 4294967296).toString(16).padStart(8, '0');
   if (headSample(traceId, 10)) kept++;
 }
-console.log('trace tersimpan dari 10000:', kept);
+console.log('traces kept out of 10000:', kept);
 ```
 
 ```text
-trace tersimpan dari 10000: 1003
+traces kept out of 10000: 1003
 ```
 
-Sekitar sepersepuluh tersimpan. Kelebihannya sederhana dan murah. Kekurangannya: keputusan dibuat tanpa tahu isinya, jadi trace yang gagal atau lambat bisa terbuang sama seperti yang biasa saja. Padahal itulah yang paling kamu butuhkan.
+About a tenth is kept. The advantage is that it's simple and cheap. The weakness: the decision is made without knowing the content, so a failed or slow trace can be thrown away just like an ordinary one. Yet those are the ones you need most.
 
-## Sampling di akhir
+## Tail sampling
 
-Tail sampling menunda keputusan sampai trace selesai. Dengan begitu aturannya bisa melihat hasil: simpan semua trace yang error, simpan semua yang lebih lambat dari ambang, dan hanya sebagian kecil yang normal.
+Tail sampling postpones the decision until the trace is complete. That way the rules can look at the outcome: keep every trace with an error, keep every one slower than a threshold, and keep only a small share of the normal ones.
 
-![Keputusan tail sampling](../../../assets/diagrams/tail-flow.svg)
+![The tail sampling decision](../../../assets/diagrams/tail-flow.svg)
 
 ```js
 function tailSample(trace) {
@@ -62,23 +62,23 @@ console.log(traces.filter(tailSample).map((t) => t.id));
 [ 2, 3, 20 ]
 ```
 
-Trace yang lambat (2), yang error (3), dan satu sampel normal (20) disimpan, tapi trace biasa lainnya dibuang. Hasilnya penyimpanan kecil tapi berisi kasus yang paling berharga untuk debugging.
+The slow trace (2), the one with an error (3), and one normal sample (20) are kept, but the other ordinary traces are dropped. The result is small storage that holds the cases most valuable for debugging.
 
-## Harganya
+## The price
 
-Tail sampling butuh menampung seluruh trace di memori sampai selesai sebelum memutuskan, dan semua bagian trace harus tiba di titik pengambil keputusan yang sama. Itu menambah kerumitan dan kebutuhan sumber daya pada pengumpul. Banyak tim memadukan keduanya: head sampling kasar di awal untuk membatasi volume, lalu tail sampling untuk menjaga yang penting.
+Tail sampling needs to hold a whole trace in memory until it is complete before deciding, and all parts of a trace must arrive at the same decision point. That adds complexity and resource needs on the collector. Many teams combine the two: a coarse head sampling at the start to limit volume, then tail sampling to keep what matters.
 
-## Memilih tingkatnya
+## Choosing the level
 
-Mulailah dari pertanyaan: seberapa sering kamu benar-benar membuka trace, dan untuk kasus apa? Kalau hampir selalu untuk error dan lambat, aturan tail sampling kecil sudah cukup. Pantau juga berapa persen yang tersimpan, supaya perubahan lalu lintas nggak diam-diam membuat biaya melonjak atau datamu terlalu sedikit.
+Start with a question: how often do you really open traces, and for which cases? If it is almost always for errors and slow requests, a small tail sampling rule is enough. Also monitor what percentage is being kept, so changes in traffic don't quietly make costs jump or leave you with too little data.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Pastikan konfigurasi sampling dari agent selalu menyimpan trace error dan trace lambat, bukan hanya persentase acak. Cek juga bahwa keputusan sampling diteruskan lewat header konteks supaya trace nggak terpotong di tengah.
+<Aside type="tip" title="If an AI agent does the work">
+Make sure a sampling configuration from an agent always keeps error traces and slow traces, not just a random percentage. Also check that the sampling decision is passed along through the context header so traces don't get cut in the middle.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Sampling menyimpan sebagian trace untuk menekan biaya.
-- Head sampling memutuskan di awal: murah, tapi bisa membuang trace yang penting.
-- Tail sampling memutuskan di akhir, sehingga error dan trace lambat selalu tersimpan.
-- Tail sampling lebih rumit dan butuh sumber daya, jadi sering dipadukan dengan head sampling kasar.
+- Sampling keeps only some traces to hold costs down.
+- Head sampling decides at the start: cheap, but it can drop traces that matter.
+- Tail sampling decides at the end, so errors and slow traces are always kept.
+- Tail sampling is more complex and needs resources, so it is often combined with a coarse head sampling.

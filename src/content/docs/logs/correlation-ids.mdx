@@ -1,23 +1,23 @@
 ---
-title: Correlation ID
-description: Menelusuri satu permintaan di antara ribuan baris log dengan id yang menempel pada setiap catatan, memakai AsyncLocalStorage agar id ikut ke semua fungsi tanpa dioper manual.
+title: "Correlation IDs"
+description: "Trace one request among thousands of log lines with an id attached to every record, using AsyncLocalStorage so the id travels to every function without being passed by hand."
 sidebar:
   order: 2
 ---
 
-Server melayani ratusan permintaan sekaligus, dan baris log mereka saling bercampur. Saat satu pelanggan melapor masalah, kamu butuh semua baris yang menyangkut permintaan itu, dan hanya itu. Correlation ID, kadang disebut request ID, memungkinkannya.
+A server handles hundreds of requests at once, and their log lines get mixed together. When one customer reports a problem, you need every line that concerns that request, and only those. A correlation ID, sometimes called a request ID, makes that possible.
 
-![Ilustrasi untuk bab Correlation ID](../../../assets/chapter-art/logs-correlation-ids.svg)
+![Illustration for the chapter Correlation IDs](../../../assets/chapter-art/logs-correlation-ids.svg)
 
-## Masalah log yang bercampur
+## The problem of mixed-up logs
 
-Tanpa id, log dua permintaan yang berjalan bersamaan tampak seperti ini: baris dari permintaan A, lalu B, lalu A lagi. Kamu nggak bisa tahu baris mana milik siapa. Solusinya ialah memberi setiap permintaan id unik pada saat masuk, dan menyertakan id itu di setiap baris log yang berkaitan dengannya.
+Without an id, the logs of two requests running at the same time look like this: a line from request A, then B, then A again. You can't tell which line belongs to whom. The solution is to give every request a unique id when it comes in, and include that id in every log line related to it.
 
-Cara naifnya: oper id sebagai argumen ke setiap fungsi. Itu cepat jadi melelahkan, karena setiap fungsi di jalur itu harus menerima dan meneruskannya, termasuk fungsi pustaka yang nggak kamu kendalikan.
+The naive way: pass the id as an argument to every function. That gets tiring fast, because every function on the path has to accept and forward it, including library functions you don't control.
 
 ## AsyncLocalStorage
 
-Node.js menyediakan `AsyncLocalStorage`, yaitu penyimpanan yang terikat pada satu rangkaian operasi asinkron. Kamu menyimpan id sekali di pintu masuk, dan kode di mana pun dalam rangkaian itu bisa membacanya tanpa diberi parameter. Dua permintaan yang berjalan bersamaan nggak saling mengganggu.
+Node.js provides `AsyncLocalStorage`, a store bound to one chain of asynchronous operations. You store the id once at the entry point, and code anywhere in that chain can read it without being given a parameter. Two requests running at the same time don't interfere with each other.
 
 ```js
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -32,14 +32,14 @@ function log(msg) {
 
 async function chargeCard() {
   await new Promise((resolve) => setTimeout(resolve, 5));
-  log('kartu ditagih');
+  log('card charged');
 }
 
 async function handle(requestId) {
   await context.run({ requestId }, async () => {
-    log('permintaan masuk');
+    log('request received');
     await chargeCard();
-    log('permintaan selesai');
+    log('request finished');
   });
 }
 
@@ -47,29 +47,29 @@ await Promise.all([handle('req-A'), handle('req-B')]);
 
 const forA = lines.filter((line) => line.requestId === 'req-A').map((line) => line.msg);
 console.log(forA);
-console.log('total baris:', lines.length);
+console.log('total lines:', lines.length);
 ```
 
 ```text
-[ 'permintaan masuk', 'kartu ditagih', 'permintaan selesai' ]
-total baris: 6
+[ 'request received', 'card charged', 'request finished' ]
+total lines: 6
 ```
 
-Dua permintaan berjalan bersamaan dan menghasilkan enam baris yang bercampur. Fungsi `chargeCard` nggak menerima id, tapi lognya tetap membawa id yang benar. Dengan satu penyaringan pada `req-A`, kamu mendapatkan cerita utuh permintaan itu, dalam urutan yang benar.
+Two requests run at once and produce six interleaved lines. The `chargeCard` function takes no id, but its log still carries the right one. With one filter on `req-A`, you get the whole story of that request, in the right order.
 
-## Dari mana id datang
+## Where the id comes from
 
-Buat id baru saat permintaan masuk, tapi pakai id dari luar kalau sudah ada. Banyak load balancer dan gateway menambahkan header seperti `X-Request-Id`. Kalau header itu ada, pakai nilainya, supaya satu id mengikuti permintaan dari gerbang sampai database. Kalau nggak ada, bangkitkan sendiri, misalnya dengan `crypto.randomUUID()`. Validasi panjang dan karakter id yang datang dari luar, karena ia akan ditulis ke log dan nggak boleh dipakai untuk menyuntikkan baris palsu.
+Create a new id when a request arrives, but use the one from outside if it already exists. Many load balancers and gateways add a header like `X-Request-Id`. If that header is present, use its value, so a single id follows the request from the gateway to the database. If it isn't, generate one yourself, for example with `crypto.randomUUID()`. Validate the length and characters of an id that comes from outside, because it will be written to the log and must not be usable to inject fake lines.
 
-Kembalikan id itu ke klien lewat header respons dan sertakan di pesan error. Saat pengguna melapor "ada error", ia bisa menyebutkan id itu, dan kamu langsung menemukan seluruh ceritanya. Ini cara termurah untuk memperpendek waktu investigasi.
+Return the id to the client in a response header and include it in error messages. When a user reports "there was an error", they can quote that id, and you immediately find the whole story. This is the cheapest way to shorten investigation time.
 
-## Melintasi layanan
+## Crossing services
 
-Kalau satu permintaan memanggil layanan lain, teruskan id yang sama lewat header. Dengan begitu, log dari semua layanan yang menyentuh permintaan itu bisa dikumpulkan dengan satu pencarian. Id ini jugalah dasar dari trace terdistribusi di bab berikutnya.
+If a request calls another service, pass the same id along in a header. That way, the logs from every service that touched the request can be collected with a single search. This id is also the foundation of the distributed traces in a later chapter.
 
-## Ringkasan
+## Summary
 
-- Correlation ID menempel pada setiap baris log sebuah permintaan, supaya ceritanya bisa dipisahkan dari yang lain.
-- `AsyncLocalStorage` membawa id lewat rangkaian asinkron tanpa mengopernya sebagai argumen.
-- Pakai id dari header yang masuk bila ada, dan bangkitkan sendiri bila nggak, dengan validasi.
-- Kembalikan id ke klien dan teruskan ke layanan lain, supaya satu pencarian membuka seluruh perjalanan.
+- A correlation ID is attached to every log line of a request, so its story can be separated from the others.
+- `AsyncLocalStorage` carries the id through the async chain without passing it as an argument.
+- Use the id from an incoming header if there is one, and generate your own if not, with validation.
+- Return the id to the client and pass it to other services, so one search opens the whole journey.

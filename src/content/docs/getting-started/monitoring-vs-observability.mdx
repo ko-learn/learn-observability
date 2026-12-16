@@ -1,29 +1,29 @@
 ---
-title: Monitoring dan Observability
-description: Membedakan monitoring yang menjawab pertanyaan yang sudah diketahui dari observability yang memungkinkan bertanya hal baru, lewat contoh event kaya yang bisa dikelompokkan dari sudut mana pun.
+title: "Monitoring and Observability"
+description: "Tell monitoring, which answers questions you already know, from observability, which lets you ask new ones, through rich events that can be grouped from any angle."
 sidebar:
   order: 1
 ---
 
-Aplikasimu berjalan di production, dan suatu pagi pelanggan melapor bahwa pembayaran lambat. Dashboard menunjukkan semuanya hijau. Di titik ini kamu belajar bahwa mengetahui sistem hidup dan mengetahui kenapa ia berperilaku begitu ialah dua hal yang berbeda.
+Your app runs in production, and one morning a customer reports that payments are slow. The dashboard shows everything green. At this point you learn that knowing the system is alive and knowing why it behaves the way it does are two different things.
 
-![Ilustrasi untuk bab Monitoring dan Observability](../../../assets/chapter-art/getting-started-monitoring-vs-observability.svg)
+![Illustration for the chapter Monitoring and Observability](../../../assets/chapter-art/getting-started-monitoring-vs-observability.svg)
 
-## Monitoring: pertanyaan yang sudah diketahui
+## Monitoring: questions you already know
 
-Monitoring memeriksa hal yang kamu tahu perlu dicek. Apakah CPU di bawah 80 persen? Apakah halaman utama menjawab dalam dua detik? Apakah jumlah error di bawah ambang? Kamu menentukan pertanyaannya lebih dulu, lalu memasang pemeriksa dan peringatan. Ini berharga, dan setiap sistem butuh. Tapi ia hanya menangkap kegagalan yang bisa kamu bayangkan sebelumnya.
+Monitoring checks things you know need checking. Is CPU under 80 percent? Does the home page answer within two seconds? Is the error count under the threshold? You decide the questions first, then set up checks and alerts. This is valuable, and every system needs it. But it only catches failures you could imagine beforehand.
 
-## Observability: bertanya hal yang belum terpikir
+## Observability: asking what you hadn't thought of
 
-Observability ialah kemampuan memahami keadaan dalam sistem dari data yang ia keluarkan, termasuk untuk pertanyaan yang baru terpikir saat masalah terjadi. Ketika pembayaran lambat tapi semua dashboard hijau, kamu perlu bertanya "lambat untuk siapa?", "sejak kapan?", dan "apa kesamaan permintaan yang lambat?". Kalau datamu hanya berupa rata-rata yang sudah dihitung, kamu nggak bisa memecahnya. Kalau datamu berupa kejadian mentah yang kaya, kamu bisa.
+Observability is the ability to understand the state inside a system from the data it emits, including for questions that only occur to you while the problem is happening. When payments are slow but every dashboard is green, you need to ask "slow for whom?", "since when?", and "what do the slow requests have in common?". If your data is only precomputed averages, you can't break it down. If your data is rich raw events, you can.
 
-Kuncinya ialah merekam kejadian dengan banyak bidang: id pengguna, paket langganan, versi aplikasi, nama server, durasi, dan hasil. Lalu kamu bisa mengelompokkan dan menyaring dari sudut mana pun setelah kejadiannya terjadi.
+The key is to record events with many fields: user id, subscription plan, app version, server name, duration, and outcome. Then you can group and filter from any angle after the event has happened.
 
-## Contoh: pembayaran yang lambat
+## Example: slow payments
 
-Daftar kejadian berikut mewakili permintaan pembayaran. Rata-rata durasinya terlihat wajar, tapi ada pola yang tersembunyi.
+The list of events below represents payment requests. The average duration looks reasonable, but a pattern is hidden.
 
-| Paket | Wilayah | Durasi (ms) |
+| Plan | Region | Duration (ms) |
 | --- | --- | --- |
 | free | id | 120 |
 | free | id | 130 |
@@ -34,19 +34,19 @@ Daftar kejadian berikut mewakili permintaan pembayaran. Rata-rata durasinya terl
 | pro | id | 100 |
 | free | id | 115 |
 
-Rata-rata durasinya 714 ms. Setelah dikelompokkan per wilayah: id 115 ms dan sg 1713 ms. Per paket: free 126 ms dan pro 1303 ms.
+The average duration is 714 ms. Grouped by region: id 115 ms and sg 1713 ms. By plan: free 126 ms and pro 1303 ms.
 
-Rata-rata 714 ms menyembunyikan bahwa mayoritas permintaan cepat dan sebagian kecil sangat lambat. Pemecahan per wilayah menunjuk ke Singapura, dan per paket menunjuk ke paket pro. Dua sudut itu belum cukup, tapi petunjuknya jelas: pelanggan pro di Singapura. Itu mungkin gerbang pembayaran regional yang bermasalah. Kamu menemukannya karena datanya menyimpan bidang `plan` dan `region`, bukan hanya angka rata-rata.
+The 714 ms average hides that most requests are fast and a small part is very slow. Breaking it down by region points to Singapore, and by plan points to the pro plan. Those two angles aren't enough alone, but the clue is clear: pro customers in Singapore. That could be a regional payment gateway with trouble. You found it because the data kept the `plan` and `region` fields, not just an average.
 
-## Apa yang perlu kamu rekam
+## What you should record
 
-Aturan praktis: rekam satu kejadian kaya per unit pekerjaan, misalnya satu per permintaan, dengan semua bidang yang mungkin kamu perlukan untuk memecahnya. Sertakan identitas (pengguna, tenant), konteks (versi, server, wilayah), dan hasil (status, durasi). Bidang dengan banyak nilai berbeda, seperti id pengguna, sangat berguna untuk investigasi, walau mahal untuk disimpan sebagai metrik biasa. Bab berikutnya membahas bagaimana log, metrik, dan trace berbagi tugas itu.
+A rule of thumb: record one rich event per unit of work, for example one per request, with every field you might need to break it down. Include identity (user, tenant), context (version, server, region), and outcome (status, duration). Fields with many different values, like user id, are very useful for investigation, even though they are expensive to store as ordinary metrics. The next chapter covers how logs, metrics, and traces share that job.
 
-Satu catatan etika dan hukum: jangan merekam data sensitif seperti kata sandi, nomor kartu, atau isi pesan pribadi. Rekam id yang merujuk ke data, bukan datanya sendiri.
+One note on ethics and law: don't record sensitive data like passwords, card numbers, or the content of private messages. Record ids that point to the data, not the data itself.
 
-## Ringkasan
+## Summary
 
-- Monitoring menjawab pertanyaan yang sudah diketahui, dan observability memungkinkan bertanya hal yang baru terpikir saat masalah terjadi.
-- Rata-rata menyembunyikan pola. Kejadian mentah yang kaya bisa dipecah dari banyak sudut.
-- Rekam satu kejadian kaya per unit pekerjaan, dengan identitas, konteks, dan hasil.
-- Jangan merekam data sensitif. Cukup rekam id yang merujuk ke data itu.
+- Monitoring answers questions you already know, and observability lets you ask what only occurs to you when a problem happens.
+- Averages hide patterns. Rich raw events can be broken down from many angles.
+- Record one rich event per unit of work, with identity, context, and outcome.
+- Don't record sensitive data. Just record the ids that point to it.

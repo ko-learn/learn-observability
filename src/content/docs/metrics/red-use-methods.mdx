@@ -1,25 +1,25 @@
 ---
-title: Metode RED dan USE
-description: Memilih metrik yang tepat tanpa menebak dengan dua kerangka sederhana, RED untuk layanan dan USE untuk sumber daya, serta cara menggabungkannya untuk menemukan masalah lebih cepat.
+title: "The RED and USE Methods"
+description: "Choose the right metrics without guessing, using two simple frameworks, RED for services and USE for resources, and how to combine them to find problems faster."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Sebuah sistem bisa mengeluarkan ribuan metrik. Tanpa panduan, kamu akan membuat dashboard penuh grafik yang nggak menjawab pertanyaan apa pun. Dua kerangka kecil memberi titik awal yang terbukti: RED untuk layanan, USE untuk sumber daya.
+A system can emit thousands of metrics. Without guidance, you will build dashboards full of charts that answer no question. Two small frameworks give a proven starting point: RED for services, USE for resources.
 
-![Ilustrasi untuk bab Metode RED dan USE](../../../assets/chapter-art/metrics-red-use-methods.svg)
+![Illustration for the chapter The RED and USE Methods](../../../assets/chapter-art/metrics-red-use-methods.svg)
 
-## RED: untuk layanan yang melayani permintaan
+## RED: for services that handle requests
 
-RED singkatan dari Rate, Errors, Duration. Untuk setiap layanan yang menerima permintaan, ukur tiga hal. Rate ialah jumlah permintaan per detik. Errors ialah persentase atau jumlah permintaan yang gagal. Duration ialah lama permintaan, dilihat sebagai persentil seperti p95 dan p99, bukan rata-rata.
+RED stands for Rate, Errors, Duration. For every service that receives requests, measure three things. Rate is the number of requests per second. Errors is the percentage or count of requests that fail. Duration is how long requests take, viewed as percentiles like p95 and p99, not as an average.
 
-Tiga angka itu menggambarkan pengalaman pengguna: apakah ada yang menggunakan, apakah berhasil, dan apakah cepat.
+Those three numbers describe the user experience: is anyone using it, does it work, and is it fast.
 
-## Menghitung RED dari data
+## Computing RED from data
 
-Contoh di bawah mengolah catatan permintaan satu menit menjadi tiga angka RED.
+The example below turns one minute of request records into the three RED numbers.
 
 ```js
 const requests = [
@@ -37,40 +37,40 @@ const p95 = sorted[Math.ceil(sorted.length * 0.95) - 1];
 
 console.log('rate:', rate.toFixed(2), 'req/s');
 console.log('errors:', (errorRate * 100).toFixed(0) + '%');
-console.log('p95 durasi:', p95, 'ms');
+console.log('p95 duration:', p95, 'ms');
 ```
 
 ```text
 rate: 0.17 req/s
 errors: 20%
-p95 durasi: 1250 ms
+p95 duration: 1250 ms
 ```
 
-Dua dari sepuluh permintaan gagal, dan p95 melonjak ke 1250 ms karena permintaan yang gagal juga lambat. Rata-ratanya sekitar 280 ms, yang menyamarkan masalah. Karena itu persentil lebih jujur.
+Two of ten requests fail, and p95 jumps to 1250 ms because the failed requests are also slow. The average is about 280 ms, which hides the problem. That is why percentiles are more honest.
 
-## USE: untuk sumber daya
+## USE: for resources
 
-USE singkatan dari Utilization, Saturation, Errors, dan dipakai untuk sumber daya seperti CPU, memori, disk, dan koneksi database. Utilization ialah seberapa sibuk sumber daya itu. Saturation ialah seberapa banyak pekerjaan yang antre menunggu. Errors ialah jumlah kegagalan pada sumber daya itu.
+USE stands for Utilization, Saturation, Errors, and is used for resources like CPU, memory, disk, and database connections. Utilization is how busy the resource is. Saturation is how much work is queued up waiting. Errors is the number of failures on that resource.
 
-Saturation sering diabaikan padahal paling informatif. CPU 70 persen terlihat sehat, tapi antrean proses yang panjang menunjukkan sebenarnya sudah kewalahan.
+Saturation is often ignored even though it is the most informative. CPU at 70 percent looks healthy, but a long queue of processes shows it is actually overwhelmed.
 
-## Menggabungkan keduanya
+## Combining the two
 
-Saat RED menunjukkan ada masalah, USE membantu mencari kenapa. Misalnya durasi p95 naik (RED), lalu kamu memeriksa kolam koneksi database dan menemukan saturasi penuh dengan banyak permintaan antre (USE). Pola ini mengubah "ada yang lambat" menjadi penjelasan yang bisa diperbaiki.
+When RED shows there is a problem, USE helps find why. For example, p95 duration goes up (RED), then you check the database connection pool and find saturation is full with many requests queued (USE). This pattern turns "something is slow" into an explanation you can fix.
 
-![Dari RED ke USE](../../../assets/diagrams/red-use-flow.svg)
+![From RED to USE](../../../assets/diagrams/red-use-flow.svg)
 
-## Satu dashboard per layanan
+## One dashboard per service
 
-Mulailah setiap layanan dengan dashboard RED di bagian atas dan panel USE untuk sumber daya pentingnya di bawah. Cukup dengan itu, kamu sudah menjawab sebagian besar pertanyaan saat insiden. Tambah panel baru hanya saat ada pertanyaan nyata yang belum terjawab.
+Start every service with a RED dashboard at the top and USE panels for its important resources below. With just that, you can already answer most of the questions during an incident. Add new panels only when there is a real question that remains unanswered.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Saat agent membuat dashboard, periksa bahwa durasi ditampilkan sebagai persentil, error dihitung sebagai rasio terhadap total, dan sumber daya penting punya ukuran saturasi, bukan hanya penggunaan.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent builds a dashboard, check that duration is shown as percentiles, errors are computed as a ratio to the total, and important resources have a saturation measure, not just usage.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- RED (rate, errors, duration) mengukur layanan dari sisi pengguna.
-- Durasi dilihat sebagai persentil karena rata-rata menyamarkan permintaan lambat.
-- USE (utilization, saturation, errors) mengukur sumber daya, dan saturation paling sering terlupa.
-- Mulai dari RED untuk mendeteksi, lalu USE untuk mencari penyebabnya.
+- RED (rate, errors, duration) measures a service from the user's side.
+- View duration as percentiles, because averages hide slow requests.
+- USE (utilization, saturation, errors) measures resources, and saturation is the one most often forgotten.
+- Start with RED to detect, then USE to find the cause.

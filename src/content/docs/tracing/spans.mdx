@@ -1,57 +1,57 @@
 ---
-title: Trace dan Span
-description: Mencatat satu permintaan sebagai pohon span dengan durasi, membaca diagram waterfall untuk menemukan bagian yang lambat, dan memahami beda waktu aktif dengan waktu menunggu.
+title: "Traces and Spans"
+description: "Record a request as a tree of spans with durations, read a waterfall diagram to find the slow part, and understand the difference between active time and waiting time."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Saat sebuah permintaan melewati lima layanan dan lambat, metrik cuma bilang "lambat". Trace menunjukkan di bagian mana. Satu trace ialah seluruh perjalanan sebuah permintaan, dan tiap langkahnya disebut span.
+When a request passes through five services and is slow, a metric only says "slow". A trace shows where. One trace is the whole journey of a request, and each step in it is called a span.
 
-![Ilustrasi untuk bab Trace dan Span](../../../assets/chapter-art/tracing-spans.svg)
+![Illustration for the chapter Traces and Spans](../../../assets/chapter-art/tracing-spans.svg)
 
-## Anatomi span
+## Anatomy of a span
 
-Span mencatat satu unit pekerjaan: namanya, kapan mulai, berapa lama, dan span induknya. Span tanpa induk ialah akar, biasanya permintaan masuk. Span lain menjadi anaknya: panggilan ke database, panggilan ke layanan lain, atau fungsi yang layak diukur. Hubungan induk dan anak membentuk pohon yang menggambarkan struktur sebuah permintaan.
+A span records one unit of work: its name, when it started, how long it took, and its parent span. A span with no parent is the root, usually the incoming request. The other spans become its children: a call to the database, a call to another service, or a function worth measuring. The parent and child relationships form a tree that describes the structure of a request.
 
-Contoh berikut ialah satu trace kecil untuk permintaan checkout, dengan waktu dalam milidetik.
+The following is one small trace for a checkout request, with times in milliseconds.
 
-| Span | Induk | Mulai | Selesai | Durasi |
+| Span | Parent | Start | End | Duration |
 | --- | --- | --- | --- | --- |
 | POST /checkout | | 0 | 220 | 220 ms |
-| validasi | POST /checkout | 5 | 8 | 3 ms |
-| baca keranjang (db) | POST /checkout | 8 | 48 | 40 ms |
-| tagih kartu | POST /checkout | 48 | 218 | 170 ms |
-| panggil gerbang bayar | tagih kartu | 68 | 218 | 150 ms |
+| validate | POST /checkout | 5 | 8 | 3 ms |
+| read cart (db) | POST /checkout | 8 | 48 | 40 ms |
+| charge card | POST /checkout | 48 | 218 | 170 ms |
+| call payment gateway | charge card | 68 | 218 | 150 ms |
 
-Satu permintaan menghasilkan lima span dan total 220 ms. Angka total saja belum menjelaskan apa-apa. Yang berguna ialah memecahnya.
+One request produces five spans and a total of 220 ms. The total alone doesn't explain anything. What is useful is breaking it down.
 
-## Membaca waterfall
+## Reading a waterfall
 
-Trace biasanya digambar sebagai waterfall: tiap span satu baris, dengan batang yang posisi dan panjangnya sesuai waktu. Versi teksnya dari span di atas kira-kira begini.
+A trace is usually drawn as a waterfall: each span on its own row, with a bar whose position and length match the time. A text version of the spans above looks roughly like this.
 
 ```text
 ######################  POST /checkout (220 ms)
- #    validasi (3 ms)
- ####    baca keranjang (db) (40 ms)
-     #################    tagih kartu (170 ms)
-       ###############      panggil gerbang bayar (150 ms)
+ #    validate (3 ms)
+ ####    read cart (db) (40 ms)
+     #################    charge card (170 ms)
+       ###############      call payment gateway (150 ms)
 ```
 
-Hampir semua waktu ada di `tagih kartu`, dan di dalamnya di `panggil gerbang bayar` yang memakan 150 ms. Mengoptimalkan validasi atau database nggak akan banyak membantu. Tanpa trace, kamu mungkin menghabiskan seminggu mempercepat bagian yang salah.
+Almost all the time is in `charge card`, and inside it, in `call payment gateway`, which takes 150 ms. Optimizing validation or the database won't help much. Without a trace, you might spend a week speeding up the wrong part.
 
-## Waktu aktif dan waktu menunggu
+## Active time and waiting time
 
-Perhatikan bahwa span induk mencakup waktu anak-anaknya. Untuk menemukan bagian yang benar-benar lambat, cari span dengan waktu sendiri (self time) terbesar, yaitu durasinya dikurangi durasi anak-anaknya. Span `tagih kartu` berdurasi 170 ms tapi hanya 20 ms miliknya sendiri, sisanya menunggu gerbang pembayaran. Waktu menunggu layanan luar, database, dan jaringan biasanya yang mendominasi. Kalau banyak span anak berjalan berurutan padahal bisa berjalan bersamaan, itu peluang percepatan lewat paralelisasi.
+Notice that a parent span includes the time of its children. To find the part that is really slow, look for the span with the largest self time, which is its duration minus the duration of its children. The `charge card` span lasts 170 ms but only 20 ms is its own, and the rest is waiting for the payment gateway. Time spent waiting on outside services, the database, and the network usually dominates. If many child spans run one after another when they could run at the same time, that is a chance to speed things up through parallelization.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent mengklaim sudah mempercepat sebuah endpoint, minta trace sebelum dan sesudah. Bandingkan span dengan waktu sendiri terbesar. Optimasi pada bagian yang bukan penyebab utama ialah pekerjaan yang nggak mengubah hasil.
+<Aside type="tip" title="If an AI agent does the work">
+If an agent claims it sped up an endpoint, ask for traces from before and after. Compare the span with the largest self time. Optimizing a part that isn't the main cause is work that changes nothing.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Trace ialah perjalanan satu permintaan, dan span ialah satu langkah dengan durasi dan induknya.
-- Span membentuk pohon, dan waterfall menunjukkan di mana waktu dihabiskan.
-- Cari span dengan waktu sendiri terbesar. Waktu menunggu layanan luar sering mendominasi.
-- Minta bukti trace sebelum dan sesudah setiap klaim optimasi.
+- A trace is the journey of one request, and a span is one step with a duration and a parent.
+- Spans form a tree, and a waterfall shows where the time is spent.
+- Look for the span with the largest self time. Waiting on outside services often dominates.
+- Ask for trace evidence from before and after every optimization claim.

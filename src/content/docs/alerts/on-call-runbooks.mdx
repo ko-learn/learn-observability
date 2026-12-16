@@ -1,63 +1,63 @@
 ---
-title: On-call dan Runbook
-description: Menyiapkan giliran jaga yang manusiawi dengan eskalasi jelas dan runbook singkat per alert, supaya orang yang terbangun tengah malam tahu persis apa yang harus dilakukan.
+title: "On-Call and Runbooks"
+description: "Set up humane on-call shifts with clear escalation and a short runbook per alert, so someone woken at night knows exactly what to do."
 sidebar:
   order: 3
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Alert yang menyala pukul tiga pagi akan dibaca oleh orang yang setengah tidur, mungkin belum pernah menyentuh sistem itu. Runbook dan giliran jaga yang baik ada supaya orang itu bisa bertindak benar tanpa harus berpikir terlalu keras.
+An alert that fires at three in the morning will be read by someone half asleep, who may never have touched that system. Runbooks and good on-call shifts exist so that person can act correctly without having to think too hard.
 
-![Ilustrasi untuk bab On-call dan Runbook](../../../assets/chapter-art/alerts-on-call-runbooks.svg)
+![Illustration for the chapter On-Call and Runbooks](../../../assets/chapter-art/alerts-on-call-runbooks.svg)
 
-## Apa itu runbook
+## What a runbook is
 
-Runbook ialah halaman pendek untuk satu alert: apa artinya, bagaimana memeriksanya, dan apa yang dilakukan. Bukan dokumen arsitektur panjang. Alert harus menautkan langsung ke runbook-nya, sehingga satu klik dari notifikasi membuka panduan.
+A runbook is a short page for one alert: what it means, how to check it, and what to do. It isn't a long architecture document. The alert should link straight to its runbook, so one click from the notification opens the guide.
 
-## Isi runbook yang berguna
+## What a useful runbook contains
 
-Runbook yang baik menjawab empat pertanyaan dalam urutan itu. Apa dampaknya bagi pengguna? Bagaimana memastikan masalahnya nyata? Apa mitigasi tercepat? Kepada siapa eskalasi kalau nggak berhasil? Perhatikan bahwa mitigasi lebih dulu daripada akar masalah: pulihkan dulu, selidiki kemudian.
+A good runbook answers four questions in that order. What is the impact on users? How do you confirm the problem is real? What is the fastest mitigation? Who do you escalate to if it doesn't work? Notice that mitigation comes before the root cause: recover first, investigate later.
 
-![Urutan isi runbook](../../../assets/diagrams/runbook-flow.svg)
+![The order of a runbook](../../../assets/diagrams/runbook-flow.svg)
 
-```text title="Runbook: ErrorRateTinggiCheckout"
-Dampak
-  Pengguna gagal membayar. Alert menyala bila error checkout > 2% selama 5 menit.
+```text title="Runbook: CheckoutHighErrorRate"
+Impact
+  Users cannot pay. The alert fires when checkout errors exceed 2% for 5 minutes.
 
-Pastikan
-  1. Buka dashboard "Checkout RED". Apakah error naik sejak deploy terakhir?
-  2. Cek status penyedia pembayaran di halaman statusnya.
+Confirm
+  1. Open the "Checkout RED" dashboard. Did errors rise after the last deploy?
+  2. Check the payment provider on its status page.
 
-Mitigasi
-  - Kalau naik setelah deploy: rollback ke versi sebelumnya (perintah: ./deploy rollback checkout).
-  - Kalau penyedia pembayaran bermasalah: aktifkan penyedia cadangan (flag: payment_fallback=on).
+Mitigate
+  - If it rose after a deploy: roll back to the previous version (command: ./deploy rollback checkout).
+  - If the payment provider has trouble: switch on the backup provider (flag: payment_fallback=on).
 
-Eskalasi
-  Setelah 15 menit tanpa pemulihan, hubungi pemilik layanan checkout lewat channel #oncall-checkout.
+Escalate
+  After 15 minutes without recovery, contact the checkout service owner in the #oncall-checkout channel.
 ```
 
-Setiap langkah konkret, dan perintah serta tautannya tertulis. Orang yang baru pertama kali melihat sistem ini tetap bisa memulihkannya.
+Every step is concrete, and the commands and links are written out. Someone seeing this system for the first time can still recover it.
 
-## Menyehatkan giliran jaga
+## Keeping on-call healthy
 
-Giliran jaga yang buruk membakar orang. Beberapa praktik yang membantu: rotasi yang adil dengan cadangan, satu pemegang utama dan satu pelapis, serta waktu libur setelah malam yang berat. Hitung berapa kali orang terbangun per minggu, dan anggap angka tinggi sebagai masalah sistem, bukan masalah ketangguhan orang.
+Bad on-call burns people out. A few practices help: a fair rotation with a backup, one primary and one secondary, and time off after a heavy night. Count how many times people get woken per week, and treat a high number as a system problem, not a problem of people's toughness.
 
-## Setiap alert harus layak membangunkan
+## Every alert must be worth waking for
 
-Alert yang menyala lalu nggak butuh tindakan ialah beban. Setelah tiap giliran jaga, tinjau alert yang berbunyi: mana yang bermakna, mana yang bising. Hapus atau turunkan menjadi tiket biasa yang bisa dibaca esok pagi. Alert yang sering bohong membuat orang mengabaikan yang benar.
+An alert that fires and needs no action is a burden. After each shift, review the alerts that went off: which were meaningful and which were noise. Delete them or downgrade them to ordinary tickets that can be read the next morning. An alert that often lies makes people ignore the real ones.
 
-## Memperbarui runbook
+## Keeping runbooks current
 
-Runbook yang usang lebih buruk daripada nggak ada, karena memberi langkah yang salah dengan percaya diri. Setiap insiden yang menemukan langkah keliru harus berakhir dengan pembaruan runbook. Cara bagus untuk mengujinya: minta anggota baru menjalankan runbook pada latihan dan catat bagian yang membingungkan.
+An outdated runbook is worse than none, because it gives wrong steps with confidence. Every incident that finds a wrong step must end with a runbook update. A good way to test one: ask a new team member to run the runbook in an exercise and note the confusing parts.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menulis alert baru, minta runbook-nya sekaligus, dengan dampak, cara memastikan, mitigasi, dan eskalasi. Tolak alert yang nggak punya tindakan jelas bagi orang yang menerimanya.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent writes a new alert, ask for the runbook at the same time, with impact, confirmation, mitigation, and escalation. Reject an alert that has no clear action for the person who receives it.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Runbook ialah halaman pendek per alert: dampak, pemeriksaan, mitigasi, eskalasi.
-- Tautkan runbook langsung dari alert, dan utamakan mitigasi daripada akar masalah.
-- Jaga giliran jaga tetap manusiawi dan hitung berapa kali orang terbangun.
-- Tinjau alert yang berbunyi setelah tiap giliran, dan perbarui runbook setelah tiap insiden.
+- A runbook is a short page per alert: impact, checks, mitigation, escalation.
+- Link the runbook straight from the alert, and put mitigation before the root cause.
+- Keep on-call humane and count how many times people get woken.
+- Review the alerts that fired after each shift, and update the runbook after each incident.

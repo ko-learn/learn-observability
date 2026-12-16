@@ -1,37 +1,37 @@
 ---
-title: Counter, Gauge, dan Histogram
-description: Memilih jenis metrik yang tepat (counter, gauge, histogram), menghitung laju dari counter, dan menjaga jumlah label supaya biaya penyimpanan nggak meledak.
+title: "Counters, Gauges, and Histograms"
+description: "Choose the right kind of metric (counter, gauge, histogram), compute rates from counters, and keep the number of labels in check so storage costs don't explode."
 sidebar:
   order: 1
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-Metrik ialah angka yang direkam berulang sepanjang waktu. Hampir semua metrik jatuh ke tiga jenis, dan memilih jenis yang salah menghasilkan grafik yang menyesatkan.
+A metric is a number recorded repeatedly over time. Almost all metrics fall into three kinds, and choosing the wrong kind produces misleading charts.
 
-![Ilustrasi untuk bab Counter, Gauge, dan Histogram](../../../assets/chapter-art/metrics-counters-gauges-histograms.svg)
+![Illustration for the chapter Counters, Gauges, and Histograms](../../../assets/chapter-art/metrics-counters-gauges-histograms.svg)
 
-## Counter: hanya naik
+## Counter: only goes up
 
-Counter ialah angka yang cuma bertambah (atau di-reset ke nol saat proses mulai ulang). Contohnya jumlah permintaan, jumlah error, atau jumlah byte terkirim. Nilai mutlaknya jarang berguna: "seratus juta permintaan sejak server menyala" nggak menjelaskan apa pun. Yang berguna ialah lajunya, yaitu selisih antar-waktu dibagi lamanya.
+A counter is a number that only increases (or is reset to zero when the process restarts). Examples are the number of requests, the number of errors, or the number of bytes sent. The absolute value is rarely useful: "a hundred million requests since the server started" explains nothing. What is useful is the rate, the difference between two times divided by the time between them.
 
-| Detik | Nilai counter | Laju sejak pembacaan sebelumnya |
+| Second | Counter value | Rate since the previous reading |
 | --- | --- | --- |
 | 0 | 1000 | |
-| 10 | 1500 | 50 permintaan/detik |
-| 20 | 2600 | 110 permintaan/detik |
+| 10 | 1500 | 50 requests/second |
+| 20 | 2600 | 110 requests/second |
 
-Laju dihitung dari dua pembacaan. Karena counter hanya naik, kamu bisa mengambil sampel kapan saja tanpa kehilangan informasi, dan kalau satu pembacaan terlewat, lajunya tetap bisa dihitung dari yang berikutnya.
+The rate is computed from two readings. Because a counter only goes up, you can sample it at any time without losing information, and if one reading is missed, the rate can still be computed from the next one.
 
-## Gauge: naik dan turun
+## Gauge: goes up and down
 
-Gauge ialah angka yang bisa naik dan turun, mewakili keadaan sesaat: jumlah koneksi aktif, ukuran antrean, penggunaan memori, suhu. Berbeda dengan counter, nilai mutlaknya bermakna. Pembacaan gauge hanyalah potret saat itu, jadi lonjakan singkat di antara dua pembacaan bisa terlewat.
+A gauge is a number that can go up and down, representing a momentary state: active connections, queue size, memory use, temperature. Unlike a counter, its absolute value is meaningful. A gauge reading is just a snapshot of that moment, so a brief spike between two readings can be missed.
 
-## Histogram: sebaran nilai
+## Histogram: the spread of values
 
-Untuk hal seperti durasi, rata-rata menyesatkan. Histogram menyimpan jumlah pengamatan di tiap kelompok nilai (bucket), sehingga kamu bisa menghitung persentil nanti. Tiap bucket ialah counter yang menghitung pengamatan yang kurang dari atau sama dengan batasnya.
+For things like duration, the average is misleading. A histogram stores the number of observations in each group of values (bucket), so you can compute percentiles later. Each bucket is a counter that counts observations less than or equal to its limit.
 
-Enam pengamatan durasi (20, 45, 80, 120, 300, dan 700 ms) menghasilkan keluaran berikut:
+Six duration observations (20, 45, 80, 120, 300, and 700 ms) produce the following output:
 
 ```text
 request_ms_bucket{le="50"} 2
@@ -40,19 +40,19 @@ request_ms_bucket{le="500"} 5
 request_ms_count 6
 ```
 
-Format keluarannya meniru Prometheus, sistem metrik yang paling banyak dipakai. Enam pengamatan: dua di bawah 50 ms, tiga di bawah 100 ms, lima di bawah 500 ms, dan satu melewati semuanya. Dari sini kamu bisa memperkirakan bahwa sekitar 83 persen permintaan selesai dalam 500 ms.
+The output format imitates Prometheus, the most widely used metrics system. Six observations: two under 50 ms, three under 100 ms, five under 500 ms, and one that exceeds them all. From this you can estimate that about 83 percent of requests finish within 500 ms.
 
-## Awas kardinalitas label
+## Watch out for label cardinality
 
-Metrik sering diberi label, seperti `method="GET"` atau `status="500"`. Setiap kombinasi nilai label menghasilkan satu deret waktu sendiri. Label dengan sedikit nilai, seperti metode HTTP atau kelas status, aman. Label dengan nilai nyaris tak terbatas, seperti id pengguna, alamat email, atau URL lengkap, menciptakan jutaan deret dan membuat penyimpanan metrik membengkak atau jatuh. Aturan praktisnya: kalau jumlah nilainya bisa tumbuh tanpa batas, itu bukan label metrik. Taruh di log atau trace, yang memang dirancang untuk bidang dengan banyak nilai.
+Metrics are often given labels, like `method="GET"` or `status="500"`. Every combination of label values produces its own time series. Labels with few values, like the HTTP method or the status class, are safe. Labels with nearly unlimited values, like user id, email address, or the full URL, create millions of series and make metric storage balloon or fall over. A rule of thumb: if the number of values can grow without bound, it isn't a metric label. Put it in a log or a trace, which are designed for fields with many values.
 
-<Aside type="tip" title="Kalau dikerjakan AI agent">
-Kalau agent menambahkan metrik, periksa labelnya satu per satu. Label seperti `userId`, `path` yang berisi id, atau `email` ialah bom kardinalitas. Minta ia mengganti dengan template rute, misalnya `/orders/:id`, bukan alamat mentah.
+<Aside type="tip" title="If an AI agent does the work">
+When an agent adds a metric, check its labels one by one. Labels like `userId`, a `path` that contains ids, or `email` are cardinality bombs. Ask it to replace them with the route template, for example `/orders/:id`, instead of the raw address.
 </Aside>
 
-## Ringkasan
+## Summary
 
-- Counter hanya naik, dan yang berguna dari counter ialah lajunya. Gauge naik turun dan mewakili keadaan sesaat.
-- Histogram menyimpan sebaran nilai per bucket, sehingga persentil bisa dihitung belakangan.
-- Laju dihitung dari selisih dua pembacaan counter dibagi selang waktunya.
-- Jaga kardinalitas label tetap rendah. Nilai yang tumbuh tanpa batas cocok untuk log atau trace, bukan metrik.
+- A counter only goes up, and what is useful about a counter is its rate. A gauge goes up and down and represents a momentary state.
+- A histogram stores the spread of values per bucket, so percentiles can be computed later.
+- The rate is the difference between two counter readings divided by the time between them.
+- Keep label cardinality low. Values that grow without bound belong in logs or traces, not metrics.
