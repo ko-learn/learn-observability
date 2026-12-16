@@ -39,6 +39,8 @@ Metrik memberi tahu ada error. Log memberi tahu alasannya: kartu ditolak. Trace 
 
 Biasanya kamu mulai dari metrik: peringatan menyala karena persentase error naik. Dari metrik kamu mempersempit: mulai kapan, di layanan mana. Lalu kamu membuka trace dari beberapa permintaan lambat untuk melihat bagian mana yang bermasalah. Terakhir, kamu membaca log permintaan itu untuk mengetahui pesan error dan konteksnya. Supaya perpindahan antar-sinyal mulus, ketiganya harus bisa dihubungkan, biasanya lewat id permintaan atau id trace yang sama. Itu topik bab-bab berikutnya.
 
+![Alur investigasi dari metrik ke trace lalu log](../../../assets/diagrams/investigation.svg)
+
 Soal biaya, metrik paling murah, log menengah, dan trace paling mahal. Jangan mulai dengan merekam semuanya. Mulai dari metrik dasar dan log terstruktur, lalu tambahkan trace saat sistemmu cukup terpecah sehingga satu permintaan melewati beberapa layanan.
 
 <Aside type="tip" title="Kalau dikerjakan AI agent">
