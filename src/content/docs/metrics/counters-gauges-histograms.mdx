@@ -1,0 +1,94 @@
+---
+title: Counter, Gauge, dan Histogram
+description: Memilih jenis metrik yang tepat (counter, gauge, histogram), menghitung laju dari counter, dan menjaga jumlah label supaya biaya penyimpanan nggak meledak.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Metrik ialah angka yang direkam berulang sepanjang waktu. Hampir semua metrik jatuh ke tiga jenis, dan memilih jenis yang salah menghasilkan grafik yang menyesatkan.
+
+## Counter: hanya naik
+
+Counter ialah angka yang cuma bertambah (atau di-reset ke nol saat proses mulai ulang). Contohnya jumlah permintaan, jumlah error, atau jumlah byte terkirim. Nilai mutlaknya jarang berguna: "seratus juta permintaan sejak server menyala" nggak menjelaskan apa pun. Yang berguna ialah lajunya, yaitu selisih antar-waktu dibagi lamanya.
+
+```js
+const samples = [
+  { second: 0, requests: 1000 },
+  { second: 10, requests: 1500 },
+  { second: 20, requests: 2600 },
+];
+
+for (let i = 1; i < samples.length; i++) {
+  const delta = samples[i].requests - samples[i - 1].requests;
+  const seconds = samples[i].second - samples[i - 1].second;
+  console.log(`detik ${samples[i - 1].second}-${samples[i].second}: ${delta / seconds} permintaan/detik`);
+}
+```
+
+```text
+detik 0-10: 50 permintaan/detik
+detik 10-20: 110 permintaan/detik
+```
+
+Laju dihitung dari dua pembacaan. Karena counter hanya naik, kamu bisa mengambil sampel kapan saja tanpa kehilangan informasi, dan kalau satu pembacaan terlewat, lajunya tetap bisa dihitung dari yang berikutnya.
+
+## Gauge: naik dan turun
+
+Gauge ialah angka yang bisa naik dan turun, mewakili keadaan sesaat: jumlah koneksi aktif, ukuran antrean, penggunaan memori, suhu. Berbeda dengan counter, nilai mutlaknya bermakna. Pembacaan gauge hanyalah potret saat itu, jadi lonjakan singkat di antara dua pembacaan bisa terlewat.
+
+## Histogram: sebaran nilai
+
+Untuk hal seperti durasi, rata-rata menyesatkan. Histogram menyimpan jumlah pengamatan di tiap kelompok nilai (bucket), sehingga kamu bisa menghitung persentil nanti. Tiap bucket ialah counter yang menghitung pengamatan yang kurang dari atau sama dengan batasnya.
+
+```js
+class Histogram {
+  constructor(bounds) {
+    this.bounds = bounds;
+    this.counts = bounds.map(() => 0);
+    this.total = 0;
+  }
+
+  observe(value) {
+    this.total++;
+    this.bounds.forEach((bound, i) => {
+      if (value <= bound) this.counts[i]++;
+    });
+  }
+
+  render(name) {
+    const rows = this.bounds.map((b, i) => `${name}_bucket{le="${b}"} ${this.counts[i]}`);
+    rows.push(`${name}_count ${this.total}`);
+    return rows.join('\n');
+  }
+}
+
+const latency = new Histogram([50, 100, 500]);
+for (const ms of [20, 45, 80, 120, 300, 700]) latency.observe(ms);
+console.log(latency.render('request_ms'));
+```
+
+```text
+request_ms_bucket{le="50"} 2
+request_ms_bucket{le="100"} 3
+request_ms_bucket{le="500"} 5
+request_ms_count 6
+```
+
+Format keluarannya meniru Prometheus, sistem metrik yang paling banyak dipakai. Enam pengamatan: dua di bawah 50 ms, tiga di bawah 100 ms, lima di bawah 500 ms, dan satu melewati semuanya. Dari sini kamu bisa memperkirakan bahwa sekitar 83 persen permintaan selesai dalam 500 ms.
+
+## Awas kardinalitas label
+
+Metrik sering diberi label, seperti `method="GET"` atau `status="500"`. Setiap kombinasi nilai label menghasilkan satu deret waktu sendiri. Label dengan sedikit nilai, seperti metode HTTP atau kelas status, aman. Label dengan nilai nyaris tak terbatas, seperti id pengguna, alamat email, atau URL lengkap, menciptakan jutaan deret dan membuat penyimpanan metrik membengkak atau jatuh. Aturan praktisnya: kalau jumlah nilainya bisa tumbuh tanpa batas, itu bukan label metrik. Taruh di log atau trace, yang memang dirancang untuk bidang dengan banyak nilai.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent menambahkan metrik, periksa labelnya satu per satu. Label seperti `userId`, `path` yang berisi id, atau `email` ialah bom kardinalitas. Minta ia mengganti dengan template rute, misalnya `/orders/:id`, bukan alamat mentah.
+</Aside>
+
+## Ringkasan
+
+- Counter hanya naik, dan yang berguna dari counter ialah lajunya. Gauge naik turun dan mewakili keadaan sesaat.
+- Histogram menyimpan sebaran nilai per bucket, sehingga persentil bisa dihitung belakangan.
+- Laju dihitung dari selisih dua pembacaan counter dibagi selang waktunya.
+- Jaga kardinalitas label tetap rendah. Nilai yang tumbuh tanpa batas cocok untuk log atau trace, bukan metrik.

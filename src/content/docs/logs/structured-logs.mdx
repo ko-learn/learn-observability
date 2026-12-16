@@ -1,0 +1,87 @@
+---
+title: Log Terstruktur
+description: Mengganti log teks bebas dengan log JSON berbidang tetap supaya bisa dicari dan dihitung, memakai level dengan benar, dan menyamarkan data sensitif sebelum tertulis.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Log teks bebas enak dibaca manusia, tapi sulit dibaca mesin. Saat jumlah baris mencapai jutaan, kamu butuh bertanya ke log seperti bertanya ke database. Log terstruktur membuat itu mungkin.
+
+## Dari teks ke JSON
+
+Bandingkan dua cara mencatat kegagalan yang sama. Versi teks menyisipkan nilai ke dalam kalimat. Versi terstruktur menaruh tiap nilai di bidangnya sendiri.
+
+```js
+console.log(JSON.stringify({ level: 'error', msg: 'payment failed', orderId: 42 }));
+```
+
+```text
+{"level":"error","msg":"payment failed","orderId":42}
+```
+
+Satu baris, satu objek JSON. Sekarang alat pencari bisa menyaring `level=error`, mengelompokkan per `orderId`, atau menghitung jumlah kegagalan, tanpa menguraikan kalimat dengan ekspresi reguler yang rapuh. Kalau seseorang mengubah kata "failed" menjadi "gagal", pencarianmu nggak rusak karena kamu mencari bidangnya, bukan kalimatnya.
+
+## Logger kecil yang konsisten
+
+Daripada memanggil `console.log` di mana-mana, buat satu logger yang menjamin bentuk yang sama: waktu, level, pesan, dan bidang tambahan. Logger juga bisa mengisi bidang yang selalu dibutuhkan, seperti nama layanan.
+
+```js
+function createLogger(service, write = console.log) {
+  const log = (level, msg, fields = {}) => {
+    write(JSON.stringify({ time: '2026-01-15T10:00:00Z', level, service, msg, ...fields }));
+  };
+  return {
+    info: (msg, fields) => log('info', msg, fields),
+    warn: (msg, fields) => log('warn', msg, fields),
+    error: (msg, fields) => log('error', msg, fields),
+  };
+}
+
+const logger = createLogger('checkout');
+logger.info('order created', { orderId: 42, total: 55000 });
+logger.error('payment failed', { orderId: 42, reason: 'card_declined' });
+```
+
+```text
+{"time":"2026-01-15T10:00:00Z","level":"info","service":"checkout","msg":"order created","orderId":42,"total":55000}
+{"time":"2026-01-15T10:00:00Z","level":"error","service":"checkout","msg":"payment failed","orderId":42,"reason":"card_declined"}
+```
+
+Waktunya sengaja dibuat tetap supaya contoh bisa dicocokkan. Di program nyata, isi dengan `new Date().toISOString()`.
+
+## Level dengan arti yang tegas
+
+Level memberi tahu seberapa penting sebuah baris. Gunakan dengan disiplin supaya penyaringan bermakna. Error berarti sesuatu gagal dan butuh perhatian. Warn berarti ada yang janggal tapi sistem masih jalan. Info mencatat peristiwa bisnis yang normal. Debug berisi detail untuk pengembang dan biasanya dimatikan di production. Kesalahan umum: mencatat setiap kegagalan yang diharapkan, seperti kata sandi salah, sebagai error, sehingga level error penuh kebisingan dan masalah asli tenggelam.
+
+## Menyamarkan data sensitif
+
+Log sering tersimpan lama, tersalin ke banyak sistem, dan dibaca banyak orang. Jangan menulis kata sandi, token, nomor kartu, atau isi pesan pribadi. Cara paling aman ialah daftar bidang yang disamarkan otomatis di logger.
+
+```js
+const SECRET_FIELDS = ['password', 'token', 'cardNumber'];
+
+function redact(fields) {
+  return Object.fromEntries(
+    Object.entries(fields).map(([key, value]) => [key, SECRET_FIELDS.includes(key) ? '[disamarkan]' : value]),
+  );
+}
+
+console.log(JSON.stringify(redact({ user: 'ani', password: 'rahasia123', token: 'abc' })));
+```
+
+```text
+{"user":"ani","password":"[disamarkan]","token":"[disamarkan]"}
+```
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent sering menulis `console.log(request)` atau `console.log(user)` saat debugging dan lupa menghapusnya. Cari log yang mencetak seluruh objek, dan pastikan nggak ada bidang sensitif yang ikut terbawa ke production.
+</Aside>
+
+## Ringkasan
+
+- Log terstruktur menaruh tiap nilai di bidang sendiri, sehingga bisa dicari dan dihitung tanpa menguraikan kalimat.
+- Satu logger bersama menjamin bentuk yang konsisten: waktu, level, layanan, pesan, dan bidang tambahan.
+- Pakai level dengan tegas, dan jangan menandai kegagalan yang diharapkan sebagai error.
+- Samarkan data sensitif otomatis di logger, bukan mengandalkan ingatan penulis kode.

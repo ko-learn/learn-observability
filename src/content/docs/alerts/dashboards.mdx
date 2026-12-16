@@ -1,0 +1,69 @@
+---
+title: Dashboard yang Menjawab Pertanyaan
+description: Menyusun dashboard di sekitar empat sinyal emas (latensi, lalu lintas, error, saturasi) dan menghitungnya dari catatan permintaan, supaya satu layar cukup untuk menjawab apakah layanan sehat.
+sidebar:
+  order: 2
+---
+
+Dashboard yang penuh puluhan grafik ibarat panel pesawat tanpa label: semua terlihat penting, dan nggak ada yang menjawab "apakah kita baik-baik saja?". Dashboard yang baik dibangun dari pertanyaan, bukan dari metrik yang kebetulan tersedia.
+
+## Empat sinyal emas
+
+Panduan SRE dari Google merumuskan empat sinyal yang cukup untuk menilai kesehatan hampir semua layanan yang melayani permintaan:
+
+- Latensi: berapa lama permintaan dilayani, dipisahkan antara yang berhasil dan yang gagal.
+- Lalu lintas: berapa banyak permintaan yang masuk.
+- Error: berapa persen permintaan yang gagal.
+- Saturasi: seberapa penuh sumber daya terpenting, seperti CPU, memori, atau koneksi.
+
+Pemisahan latensi untuk permintaan gagal penting karena error yang cepat bisa menurunkan rata-rata dan menutupi masalah. Permintaan yang langsung ditolak dalam 5 ms nggak berarti sistem cepat.
+
+## Menghitungnya dari catatan permintaan
+
+Kalau setiap permintaan sudah dicatat sebagai kejadian kaya, keempat sinyal tinggal dihitung. Contoh ini memakai satu menit catatan permintaan.
+
+```js
+const requests = [
+  { ms: 80, status: 200 }, { ms: 95, status: 200 }, { ms: 110, status: 200 },
+  { ms: 90, status: 200 }, { ms: 2100, status: 200 }, { ms: 85, status: 500 },
+  { ms: 100, status: 200 }, { ms: 105, status: 200 }, { ms: 92, status: 200 },
+  { ms: 3000, status: 504 },
+];
+const windowSeconds = 60;
+const cpuPercent = 72;
+
+const ok = requests.filter((r) => r.status < 500);
+const failed = requests.filter((r) => r.status >= 500);
+const p95 = (list) => [...list].sort((a, b) => a - b)[Math.ceil(list.length * 0.95) - 1];
+
+console.log('lalu lintas :', (requests.length / windowSeconds * 60).toFixed(0), 'permintaan/menit');
+console.log('error       :', (failed.length / requests.length * 100).toFixed(0) + '%');
+console.log('latensi p95 :', p95(ok.map((r) => r.ms)), 'ms (berhasil),', p95(failed.map((r) => r.ms)), 'ms (gagal)');
+console.log('saturasi    :', cpuPercent + '% CPU');
+```
+
+```text
+lalu lintas : 10 permintaan/menit
+error       : 20%
+latensi p95 : 2100 ms (berhasil), 3000 ms (gagal)
+saturasi    : 72% CPU
+```
+
+Empat baris itu sudah memberi gambaran: dua dari sepuluh permintaan gagal, ada ekor lambat, dan CPU belum penuh. Artinya masalahnya bukan kapasitas, melainkan sesuatu yang lain, misalnya dependensi yang lambat. Dashboard yang menunjukkan empat angka ini di bagian atas menjawab pertanyaan pertama dalam beberapa detik.
+
+## Metode RED dan USE
+
+Dua kerangka ini membantu memilih apa yang ditampilkan. RED (rate, errors, duration) cocok untuk layanan yang melayani permintaan, dan hampir sama dengan empat sinyal emas tanpa saturasi. USE (utilization, saturation, errors) cocok untuk sumber daya seperti CPU, disk, dan jaringan: seberapa terpakai, seberapa antre, dan seberapa sering gagal. Kombinasinya memberi pandangan dari dua sisi: pengalaman pengguna lewat RED, dan kesehatan mesin lewat USE.
+
+## Prinsip menyusun
+
+Letakkan yang paling penting di atas: apakah layanan sehat menurut SLO. Di bawahnya, pecahan yang membantu memperkecil masalah: per endpoint, per wilayah, per versi. Tulis judul grafik sebagai pertanyaan atau pernyataan ("Persentase permintaan gagal"), bukan nama metrik mentah. Gunakan satuan dan skala yang konsisten, dan tampilkan garis SLO atau ambang di grafik supaya orang tahu apa yang dianggap buruk.
+
+Buat satu dashboard per layanan dengan tata letak yang sama, supaya orang yang berpindah dari satu layanan ke layanan lain langsung tahu di mana mencari. Dan hapus grafik yang nggak pernah dilihat. Dashboard yang bertambah tanpa dibersihkan lama-lama jadi gudang metrik.
+
+## Ringkasan
+
+- Dashboard dibangun dari pertanyaan, dan satu layar harus menjawab apakah layanan sehat.
+- Empat sinyal emas: latensi, lalu lintas, error, dan saturasi. Pisahkan latensi permintaan sukses dan gagal.
+- RED untuk layanan, USE untuk sumber daya, dan keduanya saling melengkapi.
+- Taruh ringkasan SLO di atas, pecahan di bawah, dan hapus grafik yang nggak pernah dipakai.

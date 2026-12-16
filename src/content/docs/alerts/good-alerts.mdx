@@ -1,0 +1,81 @@
+---
+title: Alert yang Layak Membangunkan Orang
+description: Merancang alert yang berbasis gejala dan SLO alih-alih penyebab, memakai durasi dan burn rate untuk mengurangi alarm palsu, dan menyertakan runbook supaya penerima tahu langkah pertama.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Alert yang buruk lebih berbahaya daripada nggak ada alert. Setelah beberapa kali dibangunkan tengah malam oleh peringatan yang ternyata nggak penting, orang mulai mengabaikannya, dan suatu hari peringatan yang sungguhan ikut terabaikan.
+
+## Peringatkan gejala, bukan penyebab
+
+Gejala ialah hal yang dirasakan pengguna: halaman lambat, pembayaran gagal, layanan nggak bisa dibuka. Penyebab ialah hal teknis di baliknya: CPU tinggi, disk hampir penuh, satu server mati. Peringatan berbasis gejala menyala hanya saat pengguna benar-benar terdampak, dan itu satu-satunya hal yang layak membangunkan orang. CPU tinggi yang nggak membuat siapa pun menunggu lebih lama ialah informasi, bukan keadaan darurat.
+
+Peringatan penyebab tetap berguna sebagai tiket untuk jam kerja ("disk 85 persen, bersihkan minggu ini"), tapi jangan dikirim ke telepon orang di tengah malam. Pisahkan jalurnya: halaman untuk yang butuh tindakan sekarang, tiket untuk yang bisa menunggu.
+
+## Durasi mengurangi alarm palsu
+
+Lonjakan sesaat sering hilang dengan sendirinya. Peringatan yang menyala pada satu pembacaan buruk akan sering salah. Tambahkan syarat durasi: kondisi harus bertahan selama beberapa pembacaan berturut-turut sebelum alarm menyala.
+
+```js
+function evaluate(series, threshold, forSteps) {
+  let streak = 0;
+  for (let i = 0; i < series.length; i++) {
+    streak = series[i] > threshold ? streak + 1 : 0;
+    if (streak >= forSteps) return `menyala pada langkah ${i}`;
+  }
+  return 'diam';
+}
+
+const errorRate = [0.5, 0.4, 6, 0.6, 0.5, 5, 7, 8, 9, 0.5];
+console.log('tanpa durasi :', evaluate(errorRate, 5, 1));
+console.log('tahan 3 langkah:', evaluate(errorRate, 5, 3));
+```
+
+```text
+tanpa durasi : menyala pada langkah 2
+tahan 3 langkah: menyala pada langkah 8
+```
+
+Aturan tanpa durasi menyala pada lonjakan tunggal di langkah 2, yang hilang sendiri. Aturan dengan durasi menunggu sampai kondisinya bertahan dan menyala di langkah 8, saat masalah memang nyata. Harganya: alarm terlambat beberapa langkah. Imbangi durasi dengan seberapa cepat kamu perlu tahu.
+
+## Burn rate dari SLO
+
+Cara yang lebih matang ialah memperingatkan berdasarkan seberapa cepat error budget terbakar. Kalau budget sebulan habis dalam dua jam, itu darurat. Kalau habis perlahan sepanjang bulan, cukup tiket. Burn rate 1 berarti budget habis tepat di akhir periode, dan burn rate 14 berarti habis dalam sekitar dua hari.
+
+```js
+function burnRate(errorRatio, sloPercent) {
+  return Number((errorRatio / (1 - sloPercent / 100)).toFixed(1));
+}
+
+console.log(burnRate(0.001, 99.9));
+console.log(burnRate(0.0144, 99.9));
+console.log(burnRate(0.0005, 99.9));
+```
+
+```text
+1
+14.4
+0.5
+```
+
+Dengan SLO 99,9 persen, error sebesar 0,1 persen berarti burn rate 1, kecepatan yang tepat habis di akhir bulan. Error 1,44 persen berarti burn rate 14,4: budget sebulan habis dalam sekitar dua hari, dan itu layak membangunkan seseorang. Kombinasi dua jendela waktu, satu pendek dan satu panjang, menjaga alert tetap cepat tapi nggak berisik.
+
+## Setiap alert butuh tindakan
+
+Sebelum membuat alert, jawab: apa yang akan dilakukan penerimanya? Kalau jawabannya "melihat dulu", itu dashboard, bukan alert. Sertakan di pesan alert: apa yang terjadi, seberapa parah, dan tautan ke runbook, yaitu dokumen singkat berisi langkah pertama untuk memeriksa dan memulihkan. Runbook yang jelas memungkinkan orang yang baru bergabung menangani alarm pukul tiga pagi tanpa panik.
+
+Tinjau alert secara berkala. Kalau sebuah alert sering menyala tapi nggak memicu tindakan, hapus atau ubah. Alert yang bising ialah utang yang dibayar dengan kepercayaan tim.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Agent senang membuat banyak alert berbasis ambang tanpa memikirkan siapa yang menerimanya. Minta setiap alert disertai tiga hal: gejala pengguna yang diwakilinya, tindakan pertama penerimanya, dan alasan nilai ambangnya.
+</Aside>
+
+## Ringkasan
+
+- Peringatkan gejala yang dirasakan pengguna. Penyebab teknis cukup jadi tiket untuk jam kerja.
+- Syarat durasi mengurangi alarm palsu dari lonjakan sesaat, dengan harga alarm yang sedikit terlambat.
+- Burn rate dari SLO membedakan masalah darurat dari kebocoran pelan.
+- Setiap alert butuh tindakan yang jelas dan runbook. Hapus alert yang bising.

@@ -1,0 +1,73 @@
+---
+title: Correlation ID
+description: Menelusuri satu permintaan di antara ribuan baris log dengan id yang menempel pada setiap catatan, memakai AsyncLocalStorage agar id ikut ke semua fungsi tanpa dioper manual.
+sidebar:
+  order: 2
+---
+
+Server melayani ratusan permintaan sekaligus, dan baris log mereka saling bercampur. Saat satu pelanggan melapor masalah, kamu butuh semua baris yang menyangkut permintaan itu, dan hanya itu. Correlation ID, kadang disebut request ID, memungkinkannya.
+
+## Masalah log yang bercampur
+
+Tanpa id, log dua permintaan yang berjalan bersamaan tampak seperti ini: baris dari permintaan A, lalu B, lalu A lagi. Kamu nggak bisa tahu baris mana milik siapa. Solusinya ialah memberi setiap permintaan id unik pada saat masuk, dan menyertakan id itu di setiap baris log yang berkaitan dengannya.
+
+Cara naifnya: oper id sebagai argumen ke setiap fungsi. Itu cepat jadi melelahkan, karena setiap fungsi di jalur itu harus menerima dan meneruskannya, termasuk fungsi pustaka yang nggak kamu kendalikan.
+
+## AsyncLocalStorage
+
+Node.js menyediakan `AsyncLocalStorage`, yaitu penyimpanan yang terikat pada satu rangkaian operasi asinkron. Kamu menyimpan id sekali di pintu masuk, dan kode di mana pun dalam rangkaian itu bisa membacanya tanpa diberi parameter. Dua permintaan yang berjalan bersamaan nggak saling mengganggu.
+
+```js
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+const context = new AsyncLocalStorage();
+const lines = [];
+
+function log(msg) {
+  const requestId = context.getStore()?.requestId ?? '-';
+  lines.push({ requestId, msg });
+}
+
+async function chargeCard() {
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  log('kartu ditagih');
+}
+
+async function handle(requestId) {
+  await context.run({ requestId }, async () => {
+    log('permintaan masuk');
+    await chargeCard();
+    log('permintaan selesai');
+  });
+}
+
+await Promise.all([handle('req-A'), handle('req-B')]);
+
+const forA = lines.filter((line) => line.requestId === 'req-A').map((line) => line.msg);
+console.log(forA);
+console.log('total baris:', lines.length);
+```
+
+```text
+[ 'permintaan masuk', 'kartu ditagih', 'permintaan selesai' ]
+total baris: 6
+```
+
+Dua permintaan berjalan bersamaan dan menghasilkan enam baris yang bercampur. Fungsi `chargeCard` nggak menerima id, tapi lognya tetap membawa id yang benar. Dengan satu penyaringan pada `req-A`, kamu mendapatkan cerita utuh permintaan itu, dalam urutan yang benar.
+
+## Dari mana id datang
+
+Buat id baru saat permintaan masuk, tapi pakai id dari luar kalau sudah ada. Banyak load balancer dan gateway menambahkan header seperti `X-Request-Id`. Kalau header itu ada, pakai nilainya, supaya satu id mengikuti permintaan dari gerbang sampai database. Kalau nggak ada, bangkitkan sendiri, misalnya dengan `crypto.randomUUID()`. Validasi panjang dan karakter id yang datang dari luar, karena ia akan ditulis ke log dan nggak boleh dipakai untuk menyuntikkan baris palsu.
+
+Kembalikan id itu ke klien lewat header respons dan sertakan di pesan error. Saat pengguna melapor "ada error", ia bisa menyebutkan id itu, dan kamu langsung menemukan seluruh ceritanya. Ini cara termurah untuk memperpendek waktu investigasi.
+
+## Melintasi layanan
+
+Kalau satu permintaan memanggil layanan lain, teruskan id yang sama lewat header. Dengan begitu, log dari semua layanan yang menyentuh permintaan itu bisa dikumpulkan dengan satu pencarian. Id ini jugalah dasar dari trace terdistribusi di bab berikutnya.
+
+## Ringkasan
+
+- Correlation ID menempel pada setiap baris log sebuah permintaan, supaya ceritanya bisa dipisahkan dari yang lain.
+- `AsyncLocalStorage` membawa id lewat rangkaian asinkron tanpa mengopernya sebagai argumen.
+- Pakai id dari header yang masuk bila ada, dan bangkitkan sendiri bila nggak, dengan validasi.
+- Kembalikan id ke klien dan teruskan ke layanan lain, supaya satu pencarian membuka seluruh perjalanan.

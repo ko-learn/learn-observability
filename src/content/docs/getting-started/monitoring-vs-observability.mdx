@@ -1,0 +1,72 @@
+---
+title: Monitoring dan Observability
+description: Membedakan monitoring yang menjawab pertanyaan yang sudah diketahui dari observability yang memungkinkan bertanya hal baru, lewat contoh event kaya yang bisa dikelompokkan dari sudut mana pun.
+sidebar:
+  order: 1
+---
+
+Aplikasimu berjalan di production, dan suatu pagi pelanggan melapor bahwa pembayaran lambat. Dashboard menunjukkan semuanya hijau. Di titik ini kamu belajar bahwa mengetahui sistem hidup dan mengetahui kenapa ia berperilaku begitu ialah dua hal yang berbeda.
+
+## Monitoring: pertanyaan yang sudah diketahui
+
+Monitoring memeriksa hal yang kamu tahu perlu dicek. Apakah CPU di bawah 80 persen? Apakah halaman utama menjawab dalam dua detik? Apakah jumlah error di bawah ambang? Kamu menentukan pertanyaannya lebih dulu, lalu memasang pemeriksa dan peringatan. Ini berharga, dan setiap sistem butuh. Tapi ia hanya menangkap kegagalan yang bisa kamu bayangkan sebelumnya.
+
+## Observability: bertanya hal yang belum terpikir
+
+Observability ialah kemampuan memahami keadaan dalam sistem dari data yang ia keluarkan, termasuk untuk pertanyaan yang baru terpikir saat masalah terjadi. Ketika pembayaran lambat tapi semua dashboard hijau, kamu perlu bertanya "lambat untuk siapa?", "sejak kapan?", dan "apa kesamaan permintaan yang lambat?". Kalau datamu hanya berupa rata-rata yang sudah dihitung, kamu nggak bisa memecahnya. Kalau datamu berupa kejadian mentah yang kaya, kamu bisa.
+
+Kuncinya ialah merekam kejadian dengan banyak bidang: id pengguna, paket langganan, versi aplikasi, nama server, durasi, dan hasil. Lalu kamu bisa mengelompokkan dan menyaring dari sudut mana pun setelah kejadiannya terjadi.
+
+## Contoh: pembayaran yang lambat
+
+Daftar kejadian berikut mewakili permintaan pembayaran. Rata-rata durasinya terlihat wajar, tapi ada pola yang tersembunyi.
+
+```js
+const events = [
+  { plan: 'free', region: 'id', ms: 120, ok: true },
+  { plan: 'free', region: 'id', ms: 130, ok: true },
+  { plan: 'pro', region: 'id', ms: 110, ok: true },
+  { plan: 'pro', region: 'sg', ms: 2400, ok: true },
+  { plan: 'pro', region: 'sg', ms: 2600, ok: true },
+  { plan: 'free', region: 'sg', ms: 140, ok: true },
+  { plan: 'pro', region: 'id', ms: 100, ok: true },
+  { plan: 'free', region: 'id', ms: 115, ok: true },
+];
+
+const average = events.reduce((sum, e) => sum + e.ms, 0) / events.length;
+console.log('rata-rata:', Math.round(average), 'ms');
+
+function groupAverage(field) {
+  const groups = new Map();
+  for (const e of events) {
+    const key = `${field}=${e[field]}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(e.ms);
+  }
+  return [...groups].map(([key, list]) => `${key} ${Math.round(list.reduce((a, b) => a + b) / list.length)} ms`);
+}
+
+console.log(groupAverage('region').join(' | '));
+console.log(groupAverage('plan').join(' | '));
+```
+
+```text
+rata-rata: 714 ms
+region=id 115 ms | region=sg 1713 ms
+plan=free 126 ms | plan=pro 1303 ms
+```
+
+Rata-rata 714 ms menyembunyikan bahwa mayoritas permintaan cepat dan sebagian kecil sangat lambat. Pemecahan per wilayah menunjuk ke Singapura, dan per paket menunjuk ke paket pro. Dua sudut itu belum cukup, tapi petunjuknya jelas: pelanggan pro di Singapura. Itu mungkin gerbang pembayaran regional yang bermasalah. Kamu menemukannya karena datanya menyimpan bidang `plan` dan `region`, bukan hanya angka rata-rata.
+
+## Apa yang perlu kamu rekam
+
+Aturan praktis: rekam satu kejadian kaya per unit pekerjaan, misalnya satu per permintaan, dengan semua bidang yang mungkin kamu perlukan untuk memecahnya. Sertakan identitas (pengguna, tenant), konteks (versi, server, wilayah), dan hasil (status, durasi). Bidang dengan banyak nilai berbeda, seperti id pengguna, sangat berguna untuk investigasi, walau mahal untuk disimpan sebagai metrik biasa. Bab berikutnya membahas bagaimana log, metrik, dan trace berbagi tugas itu.
+
+Satu catatan etika dan hukum: jangan merekam data sensitif seperti kata sandi, nomor kartu, atau isi pesan pribadi. Rekam id yang merujuk ke data, bukan datanya sendiri.
+
+## Ringkasan
+
+- Monitoring menjawab pertanyaan yang sudah diketahui, dan observability memungkinkan bertanya hal yang baru terpikir saat masalah terjadi.
+- Rata-rata menyembunyikan pola. Kejadian mentah yang kaya bisa dipecah dari banyak sudut.
+- Rekam satu kejadian kaya per unit pekerjaan, dengan identitas, konteks, dan hasil.
+- Jangan merekam data sensitif. Cukup rekam id yang merujuk ke data itu.

@@ -1,0 +1,229 @@
+---
+title: Learn Observability
+description: "Belajar observability dalam bahasa Indonesia: log terstruktur, correlation ID, metrics, percentile dan SLO, tracing, alert yang berguna, dan cara menangani insiden dan menulis postmortem."
+template: splash
+hero:
+  tagline: Saat production bermasalah, yang kamu punya cuma apa yang sudah kamu rekam. Pelajari log, metrics, dan trace yang menjawab pertanyaan, dengan contoh JavaScript yang bisa dijalankan.
+  image:
+    file: ../../assets/hero.svg
+    alt: ""
+  actions:
+    - text: Mulai belajar
+      link: getting-started/monitoring-vs-observability/
+      icon: right-arrow
+    - text: Langsung ke Log Terstruktur
+      link: logs/structured-logs/
+      variant: minimal
+---
+
+import { Icon } from '@astrojs/starlight/components';
+
+<div class="home-stats">
+	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>6</strong><span>bagian materi</span></div>
+	<div><strong>21</strong><span>blok kode untuk dicoba</span></div>
+</div>
+
+## Isi materi
+
+<div class="home-chapters">
+
+<section class="chap" data-section="getting-started" data-total="2">
+<img class="chap__art" src="sections/getting-started.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Mulai
+
+<p class="chap__desc">Beda monitoring dan observability, serta tiga sinyal utamanya.</p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Mulai">
+<form method="dialog" class="chap__dialog-head"><strong>Mulai</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="getting-started/monitoring-vs-observability/" title="Membedakan monitoring yang menjawab pertanyaan yang sudah diketahui dari observability yang memungkinkan bertanya hal baru, lewat contoh event kaya yang bisa dikelompokkan dari sudut mana pun.">Monitoring dan Observability</a><small>4 mnt</small></li>
+<li><a href="getting-started/signals/" title="Memahami pembagian tugas log, metrik, dan trace, apa yang dijawab masing-masing, berapa biayanya, dan bagaimana ketiganya dipakai bersama untuk menelusuri satu insiden.">Tiga Sinyal Log, Metrik, dan Trace</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="logs" data-total="2">
+<img class="chap__art" src="sections/logs.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Log
+
+<p class="chap__desc">Log terstruktur dan correlation ID untuk menelusuri satu request.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Log">
+<form method="dialog" class="chap__dialog-head"><strong>Log</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="logs/structured-logs/" title="Mengganti log teks bebas dengan log JSON berbidang tetap supaya bisa dicari dan dihitung, memakai level dengan benar, dan menyamarkan data sensitif sebelum tertulis.">Log Terstruktur</a><small>3 mnt</small></li>
+<li><a href="logs/correlation-ids/" title="Menelusuri satu permintaan di antara ribuan baris log dengan id yang menempel pada setiap catatan, memakai AsyncLocalStorage agar id ikut ke semua fungsi tanpa dioper manual.">Correlation ID</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="metrics" data-total="2">
+<img class="chap__art" src="sections/metrics.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Metrics
+
+<p class="chap__desc">Counter, gauge, histogram, percentile, dan SLO.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Metrics">
+<form method="dialog" class="chap__dialog-head"><strong>Metrics</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="metrics/counters-gauges-histograms/" title="Memilih jenis metrik yang tepat (counter, gauge, histogram), menghitung laju dari counter, dan menjaga jumlah label supaya biaya penyimpanan nggak meledak.">Counter, Gauge, dan Histogram</a><small>4 mnt</small></li>
+<li><a href="metrics/percentiles-slo/" title="Membaca latensi lewat persentil p50, p95, dan p99 alih-alih rata-rata, lalu menetapkan SLO dan menghitung error budget sebagai dasar keputusan keandalan.">Persentil dan SLO</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="tracing" data-total="2">
+<img class="chap__art" src="sections/tracing.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Tracing
+
+<p class="chap__desc">Span, trace, dan meneruskan konteks antar layanan.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Tracing">
+<form method="dialog" class="chap__dialog-head"><strong>Tracing</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="tracing/spans/" title="Mencatat satu permintaan sebagai pohon span dengan durasi, membaca diagram waterfall untuk menemukan bagian yang lambat, dan memahami beda waktu aktif dengan waktu menunggu.">Trace dan Span</a><small>3 mnt</small></li>
+<li><a href="tracing/propagation/" title="Meneruskan identitas trace antar-layanan lewat header traceparent dengan format W3C, dan memutuskan permintaan mana yang direkam lewat sampling supaya biayanya terkendali.">Propagasi Konteks dan Sampling</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="alerts" data-total="2">
+<img class="chap__art" src="sections/alerts.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Alert
+
+<p class="chap__desc">Alert yang layak membangunkan orang, dan dashboard yang menjawab.</p>
+<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Alert">
+<form method="dialog" class="chap__dialog-head"><strong>Alert</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="alerts/good-alerts/" title="Merancang alert yang berbasis gejala dan SLO alih-alih penyebab, memakai durasi dan burn rate untuk mengurangi alarm palsu, dan menyertakan runbook supaya penerima tahu langkah pertama.">Alert yang Layak Membangunkan Orang</a><small>4 mnt</small></li>
+<li><a href="alerts/dashboards/" title="Menyusun dashboard di sekitar empat sinyal emas (latensi, lalu lintas, error, saturasi) dan menghitungnya dari catatan permintaan, supaya satu layar cukup untuk menjawab apakah layanan sehat.">Dashboard yang Menjawab Pertanyaan</a><small>4 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+<section class="chap" data-section="incidents" data-total="2">
+<img class="chap__art" src="sections/incidents.svg" alt="" width="240" height="96" loading="lazy" />
+
+### Insiden
+
+<p class="chap__desc">Menangani insiden dan menulis postmortem tanpa mencari kambing hitam.</p>
+<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+
+<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+
+<dialog class="chap__dialog" aria-label="Daftar bab Insiden">
+<form method="dialog" class="chap__dialog-head"><strong>Insiden</strong><button type="submit" aria-label="Tutup">&times;</button></form>
+
+<ol class="chap__list">
+<li><a href="incidents/incident-response/" title="Menjalankan respons insiden dengan peran yang jelas, tingkat keparahan, prioritas memulihkan sebelum mencari akar masalah, dan pencatatan linimasa yang menghasilkan metrik waktu deteksi dan pemulihan.">Menangani Insiden</a><small>4 mnt</small></li>
+<li><a href="incidents/postmortem/" title="Menulis postmortem yang fokus pada sistem dan proses, memakai templat tetap, memeriksa kelengkapannya dengan skrip, dan memastikan setiap tindak lanjut punya pemilik dan tenggat.">Postmortem Tanpa Mencari Kambing Hitam</a><small>3 mnt</small></li>
+</ol>
+
+</dialog>
+
+</section>
+
+</div>
+
+<div class="home-sample">
+
+<div class="home-sample__text">
+
+## Seperti ini isi babnya
+
+Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
+
+<a class="sample-link" href="logs/structured-logs/">Dari bab Log Terstruktur</a>
+
+</div>
+
+<div class="hero-term"><div class="hero-term__bar"><span>log.js</span></div><pre>{"console.log(JSON.stringify({ level: 'error', msg: 'payment failed', orderId: 42 }));"}</pre><pre>{"{\"level\":\"error\",\"msg\":\"payment failed\",\"orderId\":42}"}</pre></div>
+
+</div>
+
+## Cocok untuk siapa
+
+<div class="fit">
+<div><Icon name="open-book" /><strong>Cocok untuk</strong><ul><li>Developer yang mulai ikut on-call</li><li>Yang ingin tahu apa yang terjadi di production</li><li>Yang menerima kode agent dan perlu memantaunya</li></ul></div>
+<div><Icon name="setting" /><strong>Perlu disiapkan</strong><ul><li>JavaScript dasar dan Node.js 22 ke atas</li><li>Pernah deploy aplikasi sederhana</li><li>Nggak perlu tool tertentu, semua simulasi</li></ul></div>
+<div><Icon name="approve-check" /><strong>Setelah selesai</strong><ul><li>Bisa merancang log dan metrics yang berguna</li><li>Bisa membaca percentile dan SLO</li><li>Bisa menjalankan insiden dan menulis postmortem</li></ul></div>
+</div>
+
+## Jalur belajar
+
+<ol class="path">
+<li><strong>Mulai</strong><span><a href="getting-started/monitoring-vs-observability/">Monitoring dan Observability</a><a href="getting-started/signals/">Tiga Sinyal Log, Metrik, dan Trace</a></span></li>
+<li><strong>Log</strong><span><a href="logs/structured-logs/">Log Terstruktur</a><a href="logs/correlation-ids/">Correlation ID</a></span></li>
+<li><strong>Metrics</strong><span><a href="metrics/counters-gauges-histograms/">Counter, Gauge, dan Histogram</a><a href="metrics/percentiles-slo/">Persentil dan SLO</a></span></li>
+<li><strong>Tracing</strong><span><a href="tracing/spans/">Trace dan Span</a><a href="tracing/propagation/">Propagasi Konteks dan Sampling</a></span></li>
+<li><strong>Alert</strong><span><a href="alerts/good-alerts/">Alert yang Layak Membangunkan Orang</a><a href="alerts/dashboards/">Dashboard yang Menjawab Pertanyaan</a></span></li>
+<li><strong>Insiden</strong><span><a href="incidents/incident-response/">Menangani Insiden</a><a href="incidents/postmortem/">Postmortem Tanpa Mencari Kambing Hitam</a></span></li>
+</ol>
+
+## Cara belajar di sini
+
+<div class="how">
+<div><Icon name="document" /><strong>Bab pendek</strong><span>Rata-rata 4 menit per bab</span></div>
+<div><Icon name="laptop" /><strong>Bisa dicoba</strong><span>Contoh jalan di komputermu</span></div>
+<div><Icon name="approve-check" /><strong>Output dicek</strong><span>Cocokkan hasil baris demi baris</span></div>
+<div><Icon name="star" /><strong>Progres tersimpan</strong><span>Centang bab di browsermu</span></div>
+</div>
+
+## Pertanyaan umum
+
+<div class="faq">
+<details>
+<summary>Perlu Prometheus atau Grafana?</summary>
+<p>Nggak. Contoh membangun versi kecilnya sendiri supaya kamu paham yang dilakukan tool-tool itu.</p>
+</details>
+<details>
+<summary>Bedanya dengan Learn Debugging?</summary>
+<p>Debugging dilakukan di mesinmu. Observability memberi data untuk debugging di production, tempat kamu nggak bisa memasang debugger.</p>
+</details>
+<details>
+<summary>Apakah ada OpenTelemetry?</summary>
+<p>Konsepnya (span dan propagasi konteks) dibahas, tapi tanpa SDK supaya contoh tetap jalan tanpa instalasi.</p>
+</details>
+</div>
+
+<div class="cta">
+<div><strong>Mulai dari bab 1</strong><span>Monitoring dan Observability</span></div>
+<a href="getting-started/monitoring-vs-observability/">Buka bab</a>
+</div>

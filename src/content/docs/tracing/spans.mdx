@@ -1,0 +1,101 @@
+---
+title: Trace dan Span
+description: Mencatat satu permintaan sebagai pohon span dengan durasi, membaca diagram waterfall untuk menemukan bagian yang lambat, dan memahami beda waktu aktif dengan waktu menunggu.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Saat sebuah permintaan melewati lima layanan dan lambat, metrik cuma bilang "lambat". Trace menunjukkan di bagian mana. Satu trace ialah seluruh perjalanan sebuah permintaan, dan tiap langkahnya disebut span.
+
+## Anatomi span
+
+Span mencatat satu unit pekerjaan: namanya, kapan mulai, berapa lama, dan span induknya. Span tanpa induk ialah akar, biasanya permintaan masuk. Span lain menjadi anaknya: panggilan ke database, panggilan ke layanan lain, atau fungsi yang layak diukur. Hubungan induk dan anak membentuk pohon yang menggambarkan struktur sebuah permintaan.
+
+Kode berikut membangun satu trace kecil untuk permintaan checkout, dengan jam buatan supaya hasilnya tetap.
+
+```js
+const spans = [];
+let clock = 0;
+let nextId = 1;
+
+function span(name, parent, work) {
+  const s = { id: nextId++, name, parent, start: clock, end: 0 };
+  spans.push(s);
+  work(s);
+  s.end = clock;
+  return s;
+}
+
+span('POST /checkout', null, (root) => {
+  clock += 5;
+  span('validasi', root.id, () => {
+    clock += 3;
+  });
+  span('baca keranjang (db)', root.id, () => {
+    clock += 40;
+  });
+  span('tagih kartu', root.id, () => {
+    clock += 20;
+    span('panggil gerbang bayar', 3, () => {
+      clock += 150;
+    });
+  });
+  clock += 2;
+});
+
+console.log(spans.length, 'span, total', spans[0].end, 'ms');
+```
+
+```text
+5 span, total 220 ms
+```
+
+Satu permintaan menghasilkan lima span dan total 220 ms. Angka total saja belum menjelaskan apa-apa. Yang berguna ialah memecahnya.
+
+## Membaca waterfall
+
+Trace biasanya digambar sebagai waterfall: tiap span satu baris, dengan batang yang posisi dan panjangnya sesuai waktu. Kode berikut menggambar versi teksnya dari span di atas.
+
+```js
+const spans = [
+  { name: 'POST /checkout', depth: 0, start: 0, end: 220 },
+  { name: 'validasi', depth: 1, start: 5, end: 8 },
+  { name: 'baca keranjang (db)', depth: 1, start: 8, end: 48 },
+  { name: 'tagih kartu', depth: 1, start: 48, end: 218 },
+  { name: 'panggil gerbang bayar', depth: 2, start: 68, end: 218 },
+];
+
+const scale = 10;
+for (const s of spans) {
+  const pad = ' '.repeat(Math.round(s.start / scale));
+  const bar = '#'.repeat(Math.max(1, Math.round((s.end - s.start) / scale)));
+  console.log(`${pad}${bar}  ${'  '.repeat(s.depth)}${s.name} (${s.end - s.start} ms)`);
+}
+```
+
+```text
+######################  POST /checkout (220 ms)
+ #    validasi (3 ms)
+ ####    baca keranjang (db) (40 ms)
+     #################    tagih kartu (170 ms)
+       ###############      panggil gerbang bayar (150 ms)
+```
+
+Hampir semua waktu ada di `tagih kartu`, dan di dalamnya di `panggil gerbang bayar` yang memakan 150 ms. Mengoptimalkan validasi atau database nggak akan banyak membantu. Tanpa trace, kamu mungkin menghabiskan seminggu mempercepat bagian yang salah.
+
+## Waktu aktif dan waktu menunggu
+
+Perhatikan bahwa span induk mencakup waktu anak-anaknya. Untuk menemukan bagian yang benar-benar lambat, cari span dengan waktu sendiri (self time) terbesar, yaitu durasinya dikurangi durasi anak-anaknya. Span `tagih kartu` berdurasi 170 ms tapi hanya 20 ms miliknya sendiri, sisanya menunggu gerbang pembayaran. Waktu menunggu layanan luar, database, dan jaringan biasanya yang mendominasi. Kalau banyak span anak berjalan berurutan padahal bisa berjalan bersamaan, itu peluang percepatan lewat paralelisasi.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent mengklaim sudah mempercepat sebuah endpoint, minta trace sebelum dan sesudah. Bandingkan span dengan waktu sendiri terbesar. Optimasi pada bagian yang bukan penyebab utama ialah pekerjaan yang nggak mengubah hasil.
+</Aside>
+
+## Ringkasan
+
+- Trace ialah perjalanan satu permintaan, dan span ialah satu langkah dengan durasi dan induknya.
+- Span membentuk pohon, dan waterfall menunjukkan di mana waktu dihabiskan.
+- Cari span dengan waktu sendiri terbesar. Waktu menunggu layanan luar sering mendominasi.
+- Minta bukti trace sebelum dan sesudah setiap klaim optimasi.

@@ -1,0 +1,72 @@
+---
+title: Tiga Sinyal Log, Metrik, dan Trace
+description: Memahami pembagian tugas log, metrik, dan trace, apa yang dijawab masing-masing, berapa biayanya, dan bagaimana ketiganya dipakai bersama untuk menelusuri satu insiden.
+sidebar:
+  order: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Data observability dikelompokkan menjadi tiga sinyal. Masing-masing menjawab pertanyaan yang berbeda, dengan biaya yang berbeda, dan baru terasa kuat saat dipakai bersama.
+
+## Log: apa yang terjadi
+
+Log ialah catatan kejadian satu per satu, lengkap dengan konteks: "pembayaran untuk pesanan 42 gagal karena kartu ditolak". Log menjawab "apa yang terjadi pada permintaan ini?" dan paling berguna untuk detail dan alasan. Kelemahannya: volumenya besar, dan mencari satu kejadian di antara jutaan baris butuh pencarian yang baik.
+
+## Metrik: seberapa sering dan seberapa banyak
+
+Metrik ialah angka yang dirangkum sepanjang waktu: jumlah permintaan per menit, persentase error, rata-rata penggunaan memori. Karena sudah dirangkum, metrik murah disimpan dan cepat ditampilkan. Metrik menjawab "apakah ada yang salah, dan seberapa besar?" dan cocok untuk dashboard serta peringatan. Kelemahannya: ia kehilangan detail. Angka 2 persen error nggak memberi tahu permintaan mana yang gagal.
+
+## Trace: ke mana waktu habis
+
+Trace mengikuti satu permintaan melintasi beberapa layanan, dengan setiap langkah dicatat sebagai span beserta durasinya. Trace menjawab "di bagian mana permintaan ini menghabiskan waktu?" dan sangat berharga di sistem yang terdiri dari banyak layanan. Kelemahannya: biaya pengumpulannya tinggi, jadi biasanya hanya sebagian permintaan yang direkam.
+
+## Satu permintaan, tiga sudut pandang
+
+Skrip berikut menjalankan satu permintaan pembayaran yang gagal, dan menunjukkan apa yang direkam masing-masing sinyal.
+
+```js
+const logs = [];
+const metrics = { requests_total: 0, errors_total: 0 };
+const spans = [];
+
+function pay(orderId) {
+  const start = 0;
+  metrics.requests_total++;
+  spans.push({ name: 'validate', ms: 4 });
+  spans.push({ name: 'charge-card', ms: 850 });
+  metrics.errors_total++;
+  logs.push({ level: 'error', msg: 'card declined', orderId });
+  return { start, total: spans.reduce((sum, s) => sum + s.ms, 0) };
+}
+
+const result = pay(42);
+console.log('log   :', logs[0].msg, `(order ${logs[0].orderId})`);
+console.log('metrik:', `${metrics.errors_total}/${metrics.requests_total} error`);
+console.log('trace :', spans.map((s) => `${s.name}=${s.ms}ms`).join(', '), `total=${result.total}ms`);
+```
+
+```text
+log   : card declined (order 42)
+metrik: 1/1 error
+trace : validate=4ms, charge-card=850ms total=854ms
+```
+
+Metrik memberi tahu ada error. Log memberi tahu alasannya: kartu ditolak. Trace memberi tahu bahwa hampir seluruh waktu habis di `charge-card`, bukan di validasi. Tiap sinyal menjawab satu pertanyaan, dan ketiganya saling melengkapi.
+
+## Alur investigasi yang umum
+
+Biasanya kamu mulai dari metrik: peringatan menyala karena persentase error naik. Dari metrik kamu mempersempit: mulai kapan, di layanan mana. Lalu kamu membuka trace dari beberapa permintaan lambat untuk melihat bagian mana yang bermasalah. Terakhir, kamu membaca log permintaan itu untuk mengetahui pesan error dan konteksnya. Supaya perpindahan antar-sinyal mulus, ketiganya harus bisa dihubungkan, biasanya lewat id permintaan atau id trace yang sama. Itu topik bab-bab berikutnya.
+
+Soal biaya, metrik paling murah, log menengah, dan trace paling mahal. Jangan mulai dengan merekam semuanya. Mulai dari metrik dasar dan log terstruktur, lalu tambahkan trace saat sistemmu cukup terpecah sehingga satu permintaan melewati beberapa layanan.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Saat agent menambahkan fitur baru, minta ia sekalian menambahkan satu log terstruktur untuk kegagalan dan satu metrik untuk jumlah serta durasi. Fitur yang jalan di production tanpa sinyal ialah fitur yang akan kamu debug dengan menebak.
+</Aside>
+
+## Ringkasan
+
+- Log menjawab apa yang terjadi, metrik menjawab seberapa sering dan seberapa banyak, trace menjawab ke mana waktu habis.
+- Metrik murah dan cocok untuk peringatan. Log kaya detail tapi besar. Trace mahal, jadi biasanya disampel.
+- Investigasi umumnya dari metrik, ke trace, lalu ke log.
+- Hubungkan ketiganya lewat id yang sama supaya perpindahan antar-sinyal mulus.

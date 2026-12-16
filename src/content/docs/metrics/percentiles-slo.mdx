@@ -1,0 +1,77 @@
+---
+title: Persentil dan SLO
+description: Membaca latensi lewat persentil p50, p95, dan p99 alih-alih rata-rata, lalu menetapkan SLO dan menghitung error budget sebagai dasar keputusan keandalan.
+sidebar:
+  order: 2
+---
+
+Rata-rata latensi hampir selalu berbohong. Sepuluh permintaan cepat dan satu yang sangat lambat menghasilkan rata-rata yang nggak mewakili siapa pun. Persentil menceritakan pengalaman pengguna dengan lebih jujur, dan SLO mengubahnya jadi target yang bisa dikelola.
+
+## Persentil
+
+Persentil ke-95 (p95) ialah nilai yang dilampaui oleh hanya lima persen pengamatan. Artinya sembilan puluh lima dari seratus permintaan lebih cepat dari itu. p50 ialah median, p99 menunjukkan ekor yang paling lambat. Ekor ini penting karena pengguna yang sering memakai layananmu hampir pasti menemuinya, dan satu halaman web bisa memicu puluhan permintaan, sehingga satu yang lambat cukup untuk membuat halaman terasa lambat.
+
+```js
+function percentile(values, p) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const index = Math.ceil((p / 100) * sorted.length) - 1;
+  return sorted[Math.max(0, index)];
+}
+
+const latencies = [90, 95, 100, 102, 105, 110, 115, 120, 130, 4000];
+const average = latencies.reduce((a, b) => a + b) / latencies.length;
+
+console.log('rata-rata:', average, 'ms');
+console.log('p50:', percentile(latencies, 50), 'ms');
+console.log('p90:', percentile(latencies, 90), 'ms');
+console.log('p99:', percentile(latencies, 99), 'ms');
+```
+
+```text
+rata-rata: 496.7 ms
+p50: 105 ms
+p90: 130 ms
+p99: 4000 ms
+```
+
+Sembilan dari sepuluh permintaan selesai dalam 130 ms atau kurang, tapi rata-rata menunjukkan hampir 500 ms. Angka itu menggambarkan nggak ada permintaan sama sekali. p50 dan p90 menunjukkan pengalaman umum, dan p99 menunjukkan bahwa ada satu permintaan yang sangat buruk yang perlu diselidiki.
+
+Jangan merata-ratakan persentil dari beberapa server. Persentil nggak bisa dijumlahkan. Gabungkan data mentah atau histogram, lalu hitung persentilnya dari gabungan itu.
+
+## SLI, SLO, dan error budget
+
+SLI (service level indicator) ialah ukuran yang kamu pilih: misalnya persentase permintaan yang berhasil dan selesai di bawah 300 ms. SLO (service level objective) ialah targetnya: 99,9 persen dalam 30 hari. Selisih antara 100 persen dan targetmu ialah error budget, yaitu jumlah kegagalan yang boleh terjadi tanpa melanggar janji.
+
+```js
+function errorBudget(sloPercent, totalRequests, failedRequests) {
+  const allowed = Math.round(totalRequests * (1 - sloPercent / 100));
+  return { allowed, failed: failedRequests, remaining: allowed - failedRequests };
+}
+
+console.log(errorBudget(99.9, 2_000_000, 600));
+console.log(errorBudget(99.9, 2_000_000, 2_400));
+
+const minutesIn30Days = 30 * 24 * 60;
+console.log((minutesIn30Days * 0.001).toFixed(1), 'menit downtime boleh per 30 hari');
+```
+
+```text
+{ allowed: 2000, failed: 600, remaining: 1400 }
+{ allowed: 2000, failed: 2400, remaining: -400 }
+43.2 menit downtime boleh per 30 hari
+```
+
+Dengan target 99,9 persen atas dua juta permintaan, kamu boleh gagal 2.000 kali. Gagal 600 kali masih menyisakan anggaran. Gagal 2.400 kali berarti anggaran terlampaui dan janji dilanggar.
+
+## Memakai error budget untuk keputusan
+
+Error budget mengubah perdebatan "kita harus lebih andal" menjadi angka. Selama anggaran masih ada, tim bebas merilis fitur baru dan mengambil risiko. Saat anggaran hampir habis, prioritas bergeser ke keandalan: tahan rilis berisiko, perbaiki sumber kegagalan. Dengan begitu, kecepatan dan keandalan nggak lagi saling berebut tanpa aturan.
+
+Pilih SLO yang sesuai dengan harapan pengguna, bukan yang terbaik yang bisa dicapai. Target 100 persen nggak masuk akal dan nggak diperlukan: pengguna toh nggak bisa membedakan 99,99 dari 99,999 persen karena jaringan dan perangkat mereka sendiri lebih sering gagal.
+
+## Ringkasan
+
+- Rata-rata menyembunyikan pengalaman nyata. Gunakan persentil p50, p95, dan p99.
+- Persentil nggak bisa dirata-rata antar-server. Gabungkan data mentah atau histogram dulu.
+- SLO ialah target atas sebuah SLI, dan error budget ialah selisihnya dari 100 persen.
+- Pakai error budget untuk memutuskan kapan merilis fitur dan kapan memperbaiki keandalan.

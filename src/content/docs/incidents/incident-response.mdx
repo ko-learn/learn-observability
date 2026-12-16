@@ -1,0 +1,73 @@
+---
+title: Menangani Insiden
+description: Menjalankan respons insiden dengan peran yang jelas, tingkat keparahan, prioritas memulihkan sebelum mencari akar masalah, dan pencatatan linimasa yang menghasilkan metrik waktu deteksi dan pemulihan.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Insiden ialah saat layanan memburuk di luar batas yang bisa diterima. Respons yang baik nggak bergantung pada orang paling jenius yang kebetulan bangun. Ia bergantung pada kebiasaan yang jelas dan bisa diulang, sehingga siapa pun yang sedang jaga bisa menjalankannya.
+
+## Pulihkan dulu, cari sebabnya kemudian
+
+Kesalahan paling umum di tengah insiden ialah sibuk mencari akar masalah saat pengguna masih terdampak. Tujuan pertama ialah mengurangi dampak, apa pun caranya: kembalikan rilis terakhir, matikan fitur lewat flag, alihkan lalu lintas ke wilayah sehat, atau tambah kapasitas. Mitigasi nggak harus memperbaiki penyebabnya. Kalau rilis jam sepuluh dicurigai, mengembalikannya lebih cepat daripada membaca kodenya. Akar masalah diselidiki setelah layanan pulih.
+
+## Peran yang jelas
+
+Saat banyak orang bergabung, kekacauan lebih berbahaya daripada masalahnya sendiri. Tetapkan peran, walau satu orang memegang dua peran di tim kecil. Incident commander mengoordinasi dan memutuskan, tanpa ikut memperbaiki langsung. Penyidik teknis mencari dan menerapkan mitigasi. Juru komunikasi memperbarui pemangku kepentingan dan pengguna secara berkala. Pencatat menulis linimasa. Dengan pembagian ini, orang yang sedang berpikir keras nggak harus terganggu oleh pertanyaan "bagaimana statusnya?".
+
+## Tingkat keparahan
+
+Tetapkan skala sederhana supaya semua orang sepakat seberapa serius sebuah insiden dan siapa yang dibangunkan. Misalnya SEV1 untuk layanan utama mati atau data terancam, SEV2 untuk fitur penting rusak atau sebagian pengguna terdampak, dan SEV3 untuk gangguan kecil yang bisa menunggu jam kerja. Tingkat keparahan menentukan seberapa cepat respons dan seberapa luas komunikasinya, dan bisa dinaikkan atau diturunkan seiring informasi bertambah.
+
+## Mencatat linimasa
+
+Tulis setiap peristiwa penting beserta waktunya sambil insiden berjalan: kapan mulai, kapan terdeteksi, kapan mitigasi diterapkan, kapan pulih. Catatan ini jadi bahan postmortem, dan dari situ dua angka penting bisa dihitung: waktu hingga terdeteksi dan waktu hingga pulih.
+
+```js
+const timeline = [
+  { at: '14:00', event: 'rilis v2.4 dipasang' },
+  { at: '14:12', event: 'error mulai naik (pengguna terdampak)' },
+  { at: '14:20', event: 'alert menyala, jaga mengakui' },
+  { at: '14:35', event: 'rilis v2.4 dikembalikan' },
+  { at: '14:41', event: 'error kembali normal' },
+];
+
+const minutes = (hhmm) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+};
+
+const start = minutes(timeline[1].at);
+const detected = minutes(timeline[2].at);
+const mitigated = minutes(timeline[3].at);
+const recovered = minutes(timeline[4].at);
+
+console.log('waktu terdeteksi :', detected - start, 'menit');
+console.log('waktu mitigasi   :', mitigated - detected, 'menit setelah terdeteksi');
+console.log('total terdampak  :', recovered - start, 'menit');
+```
+
+```text
+waktu terdeteksi : 8 menit
+waktu mitigasi   : 15 menit setelah terdeteksi
+total terdampak  : 29 menit
+```
+
+Dari angka itu terlihat di mana waktu paling banyak hilang. Delapan menit sebelum alert menyala menunjuk ke deteksi yang bisa diperbaiki. Lima belas menit antara deteksi dan mitigasi menunjuk ke proses memutuskan dan menerapkan pengembalian. Tanpa linimasa, perbaikan hanya berdasar perasaan.
+
+## Komunikasi
+
+Beri pembaruan berkala walau belum ada kabar baru, misalnya setiap tiga puluh menit: "kami masih menyelidiki, dampaknya masih sama, pembaruan berikutnya pukul 15.00". Diam membuat orang menebak yang terburuk. Tulis dengan jujur, jelas, dan tanpa jargon, karena pembacanya sering bukan teknisi.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Kalau agent ikut membantu saat insiden, batasi ke tugas yang aman: merangkum log, menyusun linimasa, atau mengusulkan hipotesis. Jangan biarkan ia menerapkan mitigasi di production tanpa persetujuan manusia yang bertanggung jawab, karena tindakan yang salah bisa memperburuk insiden.
+</Aside>
+
+## Ringkasan
+
+- Prioritaskan mengurangi dampak. Cari akar masalah setelah layanan pulih.
+- Tetapkan peran: incident commander, penyidik, juru komunikasi, dan pencatat.
+- Pakai skala keparahan sederhana untuk menentukan kecepatan dan cakupan respons.
+- Catat linimasa dan hitung waktu deteksi serta pemulihan, lalu beri pembaruan berkala yang jujur.
