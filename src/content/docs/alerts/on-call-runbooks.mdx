@@ -19,6 +19,8 @@ Runbook ialah halaman pendek untuk satu alert: apa artinya, bagaimana memeriksan
 
 Runbook yang baik menjawab empat pertanyaan dalam urutan itu. Apa dampaknya bagi pengguna? Bagaimana memastikan masalahnya nyata? Apa mitigasi tercepat? Kepada siapa eskalasi kalau nggak berhasil? Perhatikan bahwa mitigasi lebih dulu daripada akar masalah: pulihkan dulu, selidiki kemudian.
 
+![Urutan isi runbook](../../../assets/diagrams/runbook-flow.svg)
+
 ```text title="Runbook: ErrorRateTinggiCheckout"
 Dampak
   Pengguna gagal membayar. Alert menyala bila error checkout > 2% selama 5 menit.

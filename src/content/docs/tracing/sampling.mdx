@@ -39,6 +39,8 @@ Sekitar sepersepuluh tersimpan. Kelebihannya sederhana dan murah. Kekurangannya:
 
 Tail sampling menunda keputusan sampai trace selesai. Dengan begitu aturannya bisa melihat hasil: simpan semua trace yang error, simpan semua yang lebih lambat dari ambang, dan hanya sebagian kecil yang normal.
 
+![Keputusan tail sampling](../../../assets/diagrams/tail-flow.svg)
+
 ```js
 function tailSample(trace) {
   if (trace.error) return true;

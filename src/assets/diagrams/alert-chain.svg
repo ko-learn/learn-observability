@@ -1,1 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7e9b27"/></marker></defs><path d="M179 205H219" stroke="#7e9b27" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M379 205H419" stroke="#7e9b27" stroke-width="2.5" fill="none" marker-end="url(#a)"/><path d="M579 205H619" stroke="#7e9b27" stroke-width="2.5" fill="none" marker-end="url(#a)"/><rect x="25" y="160" width="150" height="90" rx="12" fill="#f3f8e2" stroke="#7e9b27" stroke-width="2"/><text x="100" y="200" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Gejala dirasakan</text><text x="100" y="220" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">pengguna</text><rect x="225" y="160" width="150" height="90" rx="12" fill="#f3f8e2" stroke="#7e9b27" stroke-width="2"/><text x="300" y="210" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Alert menyala</text><rect x="425" y="160" width="150" height="90" rx="12" fill="#f3f8e2" stroke="#7e9b27" stroke-width="2"/><text x="500" y="210" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Runbook dibuka</text><rect x="625" y="160" width="150" height="90" rx="12" fill="#f3f8e2" stroke="#7e9b27" stroke-width="2"/><text x="700" y="210" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="600" fill="#1b1b1f">Tindakan pertama</text><text x="400" y="428" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" fill="#555">Alert tanpa tindakan jelas ialah dashboard, bukan alert</text></svg>
+<svg width="863pt" height="545pt"
+ viewBox="0.00 0.00 863.00 545.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 516.1)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="402.57" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Alert tanpa tindakan jelas ialah dashboard, bukan alert</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M154.66,-336.45C154.66,-336.45 11.63,-336.45 11.63,-336.45 5.63,-336.45 -0.37,-330.45 -0.37,-324.45 -0.37,-324.45 -0.37,-197.25 -0.37,-197.25 -0.37,-191.25 5.63,-185.25 11.63,-185.25 11.63,-185.25 154.66,-185.25 154.66,-185.25 160.66,-185.25 166.66,-191.25 166.66,-197.25 166.66,-197.25 166.66,-324.45 166.66,-324.45 166.66,-330.45 160.66,-336.45 154.66,-336.45"/>
+<text xml:space="preserve" text-anchor="middle" x="83.15" y="-287.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Gejala</text>
+<text xml:space="preserve" text-anchor="middle" x="83.15" y="-251.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dirasakan</text>
+<text xml:space="preserve" text-anchor="middle" x="83.15" y="-215.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">pengguna</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M361.16,-318.45C361.16,-318.45 233.14,-318.45 233.14,-318.45 227.14,-318.45 221.14,-312.45 221.14,-306.45 221.14,-306.45 221.14,-215.25 221.14,-215.25 221.14,-209.25 227.14,-203.25 233.14,-203.25 233.14,-203.25 361.16,-203.25 361.16,-203.25 367.16,-203.25 373.16,-209.25 373.16,-215.25 373.16,-215.25 373.16,-306.45 373.16,-306.45 373.16,-312.45 367.16,-318.45 361.16,-318.45"/>
+<text xml:space="preserve" text-anchor="middle" x="297.15" y="-269.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Alert</text>
+<text xml:space="preserve" text-anchor="middle" x="297.15" y="-233.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">menyala</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M167.94,-260.85C179.58,-260.85 191.6,-260.85 203.39,-260.85"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="203.31,-265.05 215.31,-260.85 203.31,-256.65 203.31,-265.05"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M575.35,-318.45C575.35,-318.45 438.94,-318.45 438.94,-318.45 432.94,-318.45 426.94,-312.45 426.94,-306.45 426.94,-306.45 426.94,-215.25 426.94,-215.25 426.94,-209.25 432.94,-203.25 438.94,-203.25 438.94,-203.25 575.35,-203.25 575.35,-203.25 581.35,-203.25 587.35,-209.25 587.35,-215.25 587.35,-215.25 587.35,-306.45 587.35,-306.45 587.35,-312.45 581.35,-318.45 575.35,-318.45"/>
+<text xml:space="preserve" text-anchor="middle" x="507.15" y="-269.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Runbook</text>
+<text xml:space="preserve" text-anchor="middle" x="507.15" y="-233.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">dibuka</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M374.42,-260.85C385.77,-260.85 397.59,-260.85 409.29,-260.85"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="409.15,-265.05 421.15,-260.85 409.15,-256.65 409.15,-265.05"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M792.99,-318.45C792.99,-318.45 653.3,-318.45 653.3,-318.45 647.3,-318.45 641.3,-312.45 641.3,-306.45 641.3,-306.45 641.3,-215.25 641.3,-215.25 641.3,-209.25 647.3,-203.25 653.3,-203.25 653.3,-203.25 792.99,-203.25 792.99,-203.25 798.99,-203.25 804.99,-209.25 804.99,-215.25 804.99,-215.25 804.99,-306.45 804.99,-306.45 804.99,-312.45 798.99,-318.45 792.99,-318.45"/>
+<text xml:space="preserve" text-anchor="middle" x="723.15" y="-269.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Tindakan</text>
+<text xml:space="preserve" text-anchor="middle" x="723.15" y="-233.85" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">pertama</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M588.75,-260.85C600.1,-260.85 611.88,-260.85 623.52,-260.85"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="623.3,-265.05 635.3,-260.85 623.3,-256.65 623.3,-265.05"/>
+</g>
+</g>
+</svg>

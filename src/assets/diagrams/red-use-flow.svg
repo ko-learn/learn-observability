@@ -1,0 +1,45 @@
+<svg width="909pt" height="571pt"
+ viewBox="0.00 0.00 909.00 571.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 541.89)">
+<title>G</title>
+<text xml:space="preserve" text-anchor="middle" x="425.51" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">RED mendeteksi, USE menjelaskan</text>
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M155.95,-331.35C155.95,-331.35 12.08,-331.35 12.08,-331.35 6.08,-331.35 0.08,-325.35 0.08,-319.35 0.08,-319.35 0.08,-228.15 0.08,-228.15 0.08,-222.15 6.08,-216.15 12.08,-216.15 12.08,-216.15 155.95,-216.15 155.95,-216.15 161.95,-216.15 167.95,-222.15 167.95,-228.15 167.95,-228.15 167.95,-319.35 167.95,-319.35 167.95,-325.35 161.95,-331.35 155.95,-331.35"/>
+<text xml:space="preserve" text-anchor="middle" x="84.01" y="-282.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">RED: ada</text>
+<text xml:space="preserve" text-anchor="middle" x="84.01" y="-246.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">masalah</text>
+</g>
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M412.46,-331.35C412.46,-331.35 233.56,-331.35 233.56,-331.35 227.56,-331.35 221.56,-325.35 221.56,-319.35 221.56,-319.35 221.56,-228.15 221.56,-228.15 221.56,-222.15 227.56,-216.15 233.56,-216.15 233.56,-216.15 412.46,-216.15 412.46,-216.15 418.46,-216.15 424.46,-222.15 424.46,-228.15 424.46,-228.15 424.46,-319.35 424.46,-319.35 424.46,-325.35 418.46,-331.35 412.46,-331.35"/>
+<text xml:space="preserve" text-anchor="middle" x="323.01" y="-282.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Pilih sumber</text>
+<text xml:space="preserve" text-anchor="middle" x="323.01" y="-246.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">daya</text>
+</g>
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M169.24,-273.75C180.45,-273.75 192.11,-273.75 203.77,-273.75"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="203.66,-277.95 215.66,-273.75 203.66,-269.55 203.66,-277.95"/>
+</g>
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M634.95,-331.35C634.95,-331.35 491.08,-331.35 491.08,-331.35 485.08,-331.35 479.08,-325.35 479.08,-319.35 479.08,-319.35 479.08,-228.15 479.08,-228.15 479.08,-222.15 485.08,-216.15 491.08,-216.15 491.08,-216.15 634.95,-216.15 634.95,-216.15 640.95,-216.15 646.95,-222.15 646.95,-228.15 646.95,-228.15 646.95,-319.35 646.95,-319.35 646.95,-325.35 640.95,-331.35 634.95,-331.35"/>
+<text xml:space="preserve" text-anchor="middle" x="563.01" y="-282.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">USE: cari</text>
+<text xml:space="preserve" text-anchor="middle" x="563.01" y="-246.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">saturasi</text>
+</g>
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M425.64,-273.75C437.49,-273.75 449.57,-273.75 461.41,-273.75"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="461.39,-277.95 473.39,-273.75 461.39,-269.55 461.39,-277.95"/>
+</g>
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M839.2,-313.35C839.2,-313.35 712.82,-313.35 712.82,-313.35 706.82,-313.35 700.82,-307.35 700.82,-301.35 700.82,-301.35 700.82,-246.15 700.82,-246.15 700.82,-240.15 706.82,-234.15 712.82,-234.15 712.82,-234.15 839.2,-234.15 839.2,-234.15 845.2,-234.15 851.2,-240.15 851.2,-246.15 851.2,-246.15 851.2,-301.35 851.2,-301.35 851.2,-307.35 845.2,-313.35 839.2,-313.35"/>
+<text xml:space="preserve" text-anchor="middle" x="776.01" y="-264.75" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Perbaiki</text>
+</g>
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M648.31,-273.75C659.78,-273.75 671.6,-273.75 683.19,-273.75"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="682.84,-277.95 694.84,-273.75 682.84,-269.55 682.84,-277.95"/>
+</g>
+</g>
+</svg>
