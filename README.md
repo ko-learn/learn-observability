@@ -24,10 +24,10 @@ The lessons are located in `src/content/docs/`, with one folder per section:
 | Folder | Topics |
 |---|---|
 | `getting-started/` | Monitoring dan Observability, Tiga Sinyal Log, Metrik, dan Trace |
-| `logs/` | Log Terstruktur, Correlation ID |
-| `metrics/` | Counter, Gauge, dan Histogram, Persentil dan SLO |
-| `tracing/` | Trace dan Span, Propagasi Konteks dan Sampling |
-| `alerts/` | Alert yang Layak Membangunkan Orang, Dashboard yang Menjawab Pertanyaan |
+| `logs/` | Log Terstruktur, Correlation ID, Level Log dan Biaya |
+| `metrics/` | Counter, Gauge, dan Histogram, Persentil dan SLO, Metode RED dan USE |
+| `tracing/` | Trace dan Span, Propagasi Konteks dan Sampling, Sampling pada Tracing |
+| `alerts/` | Alert yang Layak Membangunkan Orang, Dashboard yang Menjawab Pertanyaan, On-call dan Runbook |
 | `incidents/` | Menangani Insiden, Postmortem Tanpa Mencari Kambing Hitam |
 
 The order of chapters in the sidebar is controlled by `sidebar.order` in each file's frontmatter.

@@ -1,0 +1,79 @@
+---
+title: Level Log dan Biaya
+description: Memilih level log yang tepat, menjaga volume tetap terkendali, dan memahami kenapa log yang berlebihan membuat penyelidikan lebih sulit sekaligus lebih mahal.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Log ialah alat yang paling sering disalahgunakan. Terlalu sedikit, kamu buta saat insiden. Terlalu banyak, kamu tenggelam dan membayar mahal untuk menyimpan kebisingan. Level log ialah alat untuk mengatur keseimbangannya.
+
+![Ilustrasi untuk bab Level Log dan Biaya](../../../assets/chapter-art/logs-log-levels-cost.svg)
+
+## Arti tiap level
+
+Pakai level secara konsisten. ERROR berarti sesuatu gagal dan butuh perhatian: permintaan gagal, data nggak bisa disimpan. WARN berarti ada yang aneh tapi sistem tetap jalan: percobaan ulang berhasil, kapasitas hampir penuh. INFO mencatat peristiwa bermakna dalam alur normal: layanan mulai, pesanan dibuat. DEBUG berisi detail untuk pengembang, dan biasanya dimatikan di produksi.
+
+## Salah level, salah arah
+
+Dua kesalahan umum. Pertama, memakai ERROR untuk hal yang bukan error, seperti pengguna salah memasukkan kata sandi. Itu bukan masalah sistem, dan membanjiri level ERROR membuat error asli tertutup. Kedua, memakai INFO untuk setiap langkah kecil dalam perulangan, yang melipatgandakan volume tanpa nilai.
+
+```js
+const levels = { ERROR: 3, WARN: 2, INFO: 1, DEBUG: 0 };
+
+function makeLogger(minLevel) {
+  return (level, message) => {
+    if (levels[level] >= levels[minLevel]) console.log(`[${level}] ${message}`);
+  };
+}
+
+const log = makeLogger('INFO');
+log('DEBUG', 'memeriksa cache untuk user 7');
+log('INFO', 'pesanan A1 dibuat');
+log('WARN', 'percobaan ulang ke-2 ke penyedia pembayaran');
+log('ERROR', 'pesanan A2 gagal disimpan');
+```
+
+```text
+[INFO] pesanan A1 dibuat
+[WARN] percobaan ulang ke-2 ke penyedia pembayaran
+[ERROR] pesanan A2 gagal disimpan
+```
+
+Dengan ambang INFO, baris DEBUG disaring. Di produksi kamu bisa menurunkan ambang ke DEBUG sementara untuk menyelidiki masalah, lalu mengembalikannya. Kemampuan mengubah level tanpa deploy ulang sangat berguna.
+
+## Menghitung biaya volume
+
+Volume log mudah membengkak tanpa terasa. Satu baris 200 byte per permintaan, di 1.000 permintaan per detik, menghasilkan sekitar 17 GB per hari. Dikalikan jumlah baris per permintaan dan jumlah layanan, tagihan penyimpanan dan pencarian naik cepat.
+
+```js
+const bytesPerLine = 200;
+const requestsPerSecond = 1000;
+const linesPerRequest = 5;
+const secondsPerDay = 86_400;
+
+const gbPerDay = (bytesPerLine * requestsPerSecond * linesPerRequest * secondsPerDay) / 1e9;
+console.log('GB per hari:', gbPerDay.toFixed(1));
+```
+
+```text
+GB per hari: 86.4
+```
+
+Lima baris per permintaan menghasilkan sekitar 86 GB sehari dari satu layanan. Mengurangi menjadi satu baris informatif per permintaan memangkasnya jadi seperlima.
+
+## Cara menekan biaya tanpa buta
+
+Catat satu baris ringkas per permintaan yang memuat hasil, durasi, dan id, bukan setiap langkah. Sampling untuk log yang berulang dan nggak penting. Simpan log panas yang bisa dicari selama beberapa hari, dan arsipkan sisanya dengan biaya lebih murah. Jangan mencatat data sensitif apa pun, karena log sering dibaca banyak orang.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Periksa kode agent untuk log di dalam perulangan panas, ERROR untuk hal biasa, dan data pribadi yang ikut tercetak. Minta satu baris ringkas per permintaan dan ambang level yang bisa diubah lewat konfigurasi.
+</Aside>
+
+## Ringkasan
+
+- Pakai level secara konsisten: ERROR untuk kegagalan, WARN untuk keanehan, INFO untuk peristiwa bermakna, DEBUG untuk detail.
+- Level yang salah menutupi error asli dengan kebisingan.
+- Hitung volume log, karena biayanya cepat membengkak.
+- Catat satu baris ringkas per permintaan, buat level bisa diubah, dan jangan mencatat data sensitif.

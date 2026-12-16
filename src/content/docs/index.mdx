@@ -19,9 +19,9 @@ hero:
 import { Icon } from '@astrojs/starlight/components';
 
 <div class="home-stats">
-	<div><strong>12</strong><span>bab pendek</span></div>
+	<div><strong>16</strong><span>bab pendek</span></div>
 	<div><strong>6</strong><span>bagian materi</span></div>
-	<div><strong>5</strong><span>blok kode untuk dicoba</span></div>
+	<div><strong>10</strong><span>blok kode untuk dicoba</span></div>
 </div>
 
 ## Isi materi
@@ -50,15 +50,15 @@ import { Icon } from '@astrojs/starlight/components';
 
 </section>
 
-<section class="chap" data-section="logs" data-total="2">
+<section class="chap" data-section="logs" data-total="3">
 <img class="chap__art" src="sections/logs.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Log
 
 <p class="chap__desc">Log terstruktur dan correlation ID untuk menelusuri satu request.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Log">
 <form method="dialog" class="chap__dialog-head"><strong>Log</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -66,21 +66,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="logs/structured-logs/" title="Mengganti log teks bebas dengan log JSON berbidang tetap supaya bisa dicari dan dihitung, memakai level dengan benar, dan menyamarkan data sensitif sebelum tertulis.">Log Terstruktur</a><small>3 mnt</small></li>
 <li><a href="logs/correlation-ids/" title="Menelusuri satu permintaan di antara ribuan baris log dengan id yang menempel pada setiap catatan, memakai AsyncLocalStorage agar id ikut ke semua fungsi tanpa dioper manual.">Correlation ID</a><small>4 mnt</small></li>
+<li><a href="logs/log-levels-cost/" title="Memilih level log yang tepat, menjaga volume tetap terkendali, dan memahami kenapa log yang berlebihan membuat penyelidikan lebih sulit sekaligus lebih mahal.">Level Log dan Biaya</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="metrics" data-total="2">
+<section class="chap" data-section="metrics" data-total="3">
 <img class="chap__art" src="sections/metrics.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Metrics
 
 <p class="chap__desc">Counter, gauge, histogram, percentile, dan SLO.</p>
-<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Metrics">
 <form method="dialog" class="chap__dialog-head"><strong>Metrics</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -88,21 +89,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="metrics/counters-gauges-histograms/" title="Memilih jenis metrik yang tepat (counter, gauge, histogram), menghitung laju dari counter, dan menjaga jumlah label supaya biaya penyimpanan nggak meledak.">Counter, Gauge, dan Histogram</a><small>4 mnt</small></li>
 <li><a href="metrics/percentiles-slo/" title="Membaca latensi lewat persentil p50, p95, dan p99 alih-alih rata-rata, lalu menetapkan SLO dan menghitung error budget sebagai dasar keputusan keandalan.">Persentil dan SLO</a><small>4 mnt</small></li>
+<li><a href="metrics/red-use-methods/" title="Memilih metrik yang tepat tanpa menebak dengan dua kerangka sederhana, RED untuk layanan dan USE untuk sumber daya, serta cara menggabungkannya untuk menemukan masalah lebih cepat.">Metode RED dan USE</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="tracing" data-total="2">
+<section class="chap" data-section="tracing" data-total="3">
 <img class="chap__art" src="sections/tracing.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Tracing
 
 <p class="chap__desc">Span, trace, dan meneruskan konteks antar layanan.</p>
-<p class="chap__meta">2 bab · sekitar 5 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Tracing">
 <form method="dialog" class="chap__dialog-head"><strong>Tracing</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -110,21 +112,22 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="tracing/spans/" title="Mencatat satu permintaan sebagai pohon span dengan durasi, membaca diagram waterfall untuk menemukan bagian yang lambat, dan memahami beda waktu aktif dengan waktu menunggu.">Trace dan Span</a><small>3 mnt</small></li>
 <li><a href="tracing/propagation/" title="Meneruskan identitas trace antar-layanan lewat header traceparent dengan format W3C, dan memutuskan permintaan mana yang direkam lewat sampling supaya biayanya terkendali.">Propagasi Konteks dan Sampling</a><small>4 mnt</small></li>
+<li><a href="tracing/sampling/" title="Menyimpan sebagian trace saja demi biaya dengan sampling di awal dan sampling di akhir, serta cara memastikan trace yang paling berguna, yaitu yang lambat dan yang gagal, tetap tersimpan.">Sampling pada Tracing</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
 
 </section>
 
-<section class="chap" data-section="alerts" data-total="2">
+<section class="chap" data-section="alerts" data-total="3">
 <img class="chap__art" src="sections/alerts.svg" alt="" width="240" height="96" loading="lazy" />
 
 ### Alert
 
 <p class="chap__desc">Alert yang layak membangunkan orang, dan dashboard yang menjawab.</p>
-<p class="chap__meta">2 bab · sekitar 10 menit<em data-progress></em></p>
+<p class="chap__meta">3 bab · sekitar 10 menit<em data-progress></em></p>
 
-<button type="button" class="chap__open" data-chap-open>Lihat 2 bab</button>
+<button type="button" class="chap__open" data-chap-open>Lihat 3 bab</button>
 
 <dialog class="chap__dialog" aria-label="Daftar bab Alert">
 <form method="dialog" class="chap__dialog-head"><strong>Alert</strong><button type="submit" aria-label="Tutup">&times;</button></form>
@@ -132,6 +135,7 @@ import { Icon } from '@astrojs/starlight/components';
 <ol class="chap__list">
 <li><a href="alerts/good-alerts/" title="Merancang alert yang berbasis gejala dan SLO alih-alih penyebab, memakai durasi dan burn rate untuk mengurangi alarm palsu, dan menyertakan runbook supaya penerima tahu langkah pertama.">Alert yang Layak Membangunkan Orang</a><small>5 mnt</small></li>
 <li><a href="alerts/dashboards/" title="Menyusun dashboard di sekitar empat sinyal emas (latensi, lalu lintas, error, saturasi) dan menghitungnya dari catatan permintaan, supaya satu layar cukup untuk menjawab apakah layanan sehat.">Dashboard yang Menjawab Pertanyaan</a><small>4 mnt</small></li>
+<li><a href="alerts/on-call-runbooks/" title="Menyiapkan giliran jaga yang manusiawi dengan eskalasi jelas dan runbook singkat per alert, supaya orang yang terbangun tengah malam tahu persis apa yang harus dilakukan.">On-call dan Runbook</a><small>3 mnt</small></li>
 </ol>
 
 </dialog>
@@ -190,10 +194,10 @@ Tiap bab berisi contoh yang bisa dijalankan, lengkap dengan output.
 
 <ol class="path">
 <li><strong>Mulai</strong><span><a href="getting-started/monitoring-vs-observability/">Monitoring dan Observability</a><a href="getting-started/signals/">Tiga Sinyal Log, Metrik, dan Trace</a></span></li>
-<li><strong>Log</strong><span><a href="logs/structured-logs/">Log Terstruktur</a><a href="logs/correlation-ids/">Correlation ID</a></span></li>
-<li><strong>Metrics</strong><span><a href="metrics/counters-gauges-histograms/">Counter, Gauge, dan Histogram</a><a href="metrics/percentiles-slo/">Persentil dan SLO</a></span></li>
-<li><strong>Tracing</strong><span><a href="tracing/spans/">Trace dan Span</a><a href="tracing/propagation/">Propagasi Konteks dan Sampling</a></span></li>
-<li><strong>Alert</strong><span><a href="alerts/good-alerts/">Alert yang Layak Membangunkan Orang</a><a href="alerts/dashboards/">Dashboard yang Menjawab Pertanyaan</a></span></li>
+<li><strong>Log</strong><span><a href="logs/structured-logs/">Log Terstruktur</a><a href="logs/correlation-ids/">Correlation ID</a><a href="logs/log-levels-cost/">Level Log dan Biaya</a></span></li>
+<li><strong>Metrics</strong><span><a href="metrics/counters-gauges-histograms/">Counter, Gauge, dan Histogram</a><a href="metrics/percentiles-slo/">Persentil dan SLO</a><a href="metrics/red-use-methods/">Metode RED dan USE</a></span></li>
+<li><strong>Tracing</strong><span><a href="tracing/spans/">Trace dan Span</a><a href="tracing/propagation/">Propagasi Konteks dan Sampling</a><a href="tracing/sampling/">Sampling pada Tracing</a></span></li>
+<li><strong>Alert</strong><span><a href="alerts/good-alerts/">Alert yang Layak Membangunkan Orang</a><a href="alerts/dashboards/">Dashboard yang Menjawab Pertanyaan</a><a href="alerts/on-call-runbooks/">On-call dan Runbook</a></span></li>
 <li><strong>Insiden</strong><span><a href="incidents/incident-response/">Menangani Insiden</a><a href="incidents/postmortem/">Postmortem Tanpa Mencari Kambing Hitam</a></span></li>
 </ol>
 

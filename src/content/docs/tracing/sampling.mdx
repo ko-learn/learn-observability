@@ -1,0 +1,82 @@
+---
+title: Sampling pada Tracing
+description: Menyimpan sebagian trace saja demi biaya dengan sampling di awal dan sampling di akhir, serta cara memastikan trace yang paling berguna, yaitu yang lambat dan yang gagal, tetap tersimpan.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Setiap permintaan menghasilkan trace, dan di sistem sibuk jumlahnya sangat besar. Menyimpan semuanya mahal dalam penyimpanan dan jaringan. Sampling berarti hanya menyimpan sebagian, dengan harapan yang tersimpan cukup mewakili.
+
+![Ilustrasi untuk bab Sampling pada Tracing](../../../assets/chapter-art/tracing-sampling.svg)
+
+## Sampling di awal
+
+Pada head sampling, keputusan menyimpan atau membuang dibuat di awal permintaan, sebelum diketahui bagaimana hasilnya. Cara termudah ialah memilih persentase tetap, misalnya satu dari seratus. Keputusan itu diteruskan ke semua layanan dalam alur, sehingga trace tersimpan lengkap atau nggak sama sekali.
+
+```js
+function headSample(traceId, percent) {
+  const hash = Number.parseInt(traceId.slice(-4), 16) % 100;
+  return hash < percent;
+}
+
+let kept = 0;
+for (let i = 0; i < 10_000; i++) {
+  const traceId = (i * 2654435761 % 4294967296).toString(16).padStart(8, '0');
+  if (headSample(traceId, 10)) kept++;
+}
+console.log('trace tersimpan dari 10000:', kept);
+```
+
+```text
+trace tersimpan dari 10000: 1003
+```
+
+Sekitar sepersepuluh tersimpan. Kelebihannya sederhana dan murah. Kekurangannya: keputusan dibuat tanpa tahu isinya, jadi trace yang gagal atau lambat bisa terbuang sama seperti yang biasa saja. Padahal itulah yang paling kamu butuhkan.
+
+## Sampling di akhir
+
+Tail sampling menunda keputusan sampai trace selesai. Dengan begitu aturannya bisa melihat hasil: simpan semua trace yang error, simpan semua yang lebih lambat dari ambang, dan hanya sebagian kecil yang normal.
+
+```js
+function tailSample(trace) {
+  if (trace.error) return true;
+  if (trace.ms > 1000) return true;
+  return trace.id % 20 === 0;
+}
+
+const traces = [
+  { id: 1, ms: 40, error: false },
+  { id: 2, ms: 1800, error: false },
+  { id: 3, ms: 55, error: true },
+  { id: 4, ms: 45, error: false },
+  { id: 20, ms: 42, error: false },
+];
+console.log(traces.filter(tailSample).map((t) => t.id));
+```
+
+```text
+[ 2, 3, 20 ]
+```
+
+Trace yang lambat (2), yang error (3), dan satu sampel normal (20) disimpan, tapi trace biasa lainnya dibuang. Hasilnya penyimpanan kecil tapi berisi kasus yang paling berharga untuk debugging.
+
+## Harganya
+
+Tail sampling butuh menampung seluruh trace di memori sampai selesai sebelum memutuskan, dan semua bagian trace harus tiba di titik pengambil keputusan yang sama. Itu menambah kerumitan dan kebutuhan sumber daya pada pengumpul. Banyak tim memadukan keduanya: head sampling kasar di awal untuk membatasi volume, lalu tail sampling untuk menjaga yang penting.
+
+## Memilih tingkatnya
+
+Mulailah dari pertanyaan: seberapa sering kamu benar-benar membuka trace, dan untuk kasus apa? Kalau hampir selalu untuk error dan lambat, aturan tail sampling kecil sudah cukup. Pantau juga berapa persen yang tersimpan, supaya perubahan lalu lintas nggak diam-diam membuat biaya melonjak atau datamu terlalu sedikit.
+
+<Aside type="tip" title="Kalau dikerjakan AI agent">
+Pastikan konfigurasi sampling dari agent selalu menyimpan trace error dan trace lambat, bukan hanya persentase acak. Cek juga bahwa keputusan sampling diteruskan lewat header konteks supaya trace nggak terpotong di tengah.
+</Aside>
+
+## Ringkasan
+
+- Sampling menyimpan sebagian trace untuk menekan biaya.
+- Head sampling memutuskan di awal: murah, tapi bisa membuang trace yang penting.
+- Tail sampling memutuskan di akhir, sehingga error dan trace lambat selalu tersimpan.
+- Tail sampling lebih rumit dan butuh sumber daya, jadi sering dipadukan dengan head sampling kasar.
