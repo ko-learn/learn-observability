@@ -13,7 +13,7 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'Learn Observability',
-			description: "Learn observability in English: structured logs, correlation IDs, metrics, percentiles and SLOs, tracing, useful alerts, and how to handle incidents and write postmortems.",
+			description: "Learn observability: structured logs, correlation IDs, metrics, percentiles and SLOs, tracing, useful alerts, and how to handle incidents and write postmortems.",
 			defaultLocale: 'root',
 			locales: { root: { label: 'English', lang: 'en' } },
 			lastUpdated: false,

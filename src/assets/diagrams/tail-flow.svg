@@ -1,44 +1,43 @@
-<svg width="832pt" height="528pt"
- viewBox="0.00 0.00 832.00 528.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 498.72)">
+<svg width="824pt" height="523pt"
+ viewBox="0.00 0.00 824.00 523.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 494.53)">
 <title>G</title>
-<text xml:space="preserve" text-anchor="middle" x="387.13" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Yang error dan lambat selalu disimpan</text>
+<text xml:space="preserve" text-anchor="middle" x="383.41" y="-10.6" font-family="Inter, Arial, sans-serif" font-size="22.00" fill="#555555">Traces with errors and slow ones are always kept</text>
 <g id="node1" class="node">
 <title>n0</title>
-<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M118.44,-309.76C118.44,-309.76 12.07,-309.76 12.07,-309.76 6.07,-309.76 0.07,-303.76 0.07,-297.76 0.07,-297.76 0.07,-206.56 0.07,-206.56 0.07,-200.56 6.07,-194.56 12.07,-194.56 12.07,-194.56 118.44,-194.56 118.44,-194.56 124.44,-194.56 130.44,-200.56 130.44,-206.56 130.44,-206.56 130.44,-297.76 130.44,-297.76 130.44,-303.76 124.44,-309.76 118.44,-309.76"/>
-<text xml:space="preserve" text-anchor="middle" x="65.25" y="-261.16" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Trace</text>
-<text xml:space="preserve" text-anchor="middle" x="65.25" y="-225.16" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">selesai</text>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M131.68,-307.67C131.68,-307.67 11.95,-307.67 11.95,-307.67 5.95,-307.67 -0.05,-301.67 -0.05,-295.67 -0.05,-295.67 -0.05,-204.47 -0.05,-204.47 -0.05,-198.47 5.95,-192.47 11.95,-192.47 11.95,-192.47 131.68,-192.47 131.68,-192.47 137.68,-192.47 143.68,-198.47 143.68,-204.47 143.68,-204.47 143.68,-295.67 143.68,-295.67 143.68,-301.67 137.68,-307.67 131.68,-307.67"/>
+<text xml:space="preserve" text-anchor="middle" x="71.81" y="-259.07" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Trace</text>
+<text xml:space="preserve" text-anchor="middle" x="71.81" y="-223.07" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">finishes</text>
 </g>
 <g id="node2" class="node">
 <title>n1</title>
-<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M299.76,-291.76C299.76,-291.76 196.75,-291.76 196.75,-291.76 190.75,-291.76 184.75,-285.76 184.75,-279.76 184.75,-279.76 184.75,-224.56 184.75,-224.56 184.75,-218.56 190.75,-212.56 196.75,-212.56 196.75,-212.56 299.76,-212.56 299.76,-212.56 305.76,-212.56 311.76,-218.56 311.76,-224.56 311.76,-224.56 311.76,-279.76 311.76,-279.76 311.76,-285.76 305.76,-291.76 299.76,-291.76"/>
-<text xml:space="preserve" text-anchor="middle" x="248.25" y="-243.16" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Error?</text>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M312.32,-289.67C312.32,-289.67 209.31,-289.67 209.31,-289.67 203.31,-289.67 197.31,-283.67 197.31,-277.67 197.31,-277.67 197.31,-222.47 197.31,-222.47 197.31,-216.47 203.31,-210.47 209.31,-210.47 209.31,-210.47 312.32,-210.47 312.32,-210.47 318.32,-210.47 324.32,-216.47 324.32,-222.47 324.32,-222.47 324.32,-277.67 324.32,-277.67 324.32,-283.67 318.32,-289.67 312.32,-289.67"/>
+<text xml:space="preserve" text-anchor="middle" x="260.81" y="-241.07" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Error?</text>
 </g>
 <g id="edge1" class="edge">
 <title>n0&#45;&gt;n1</title>
-<path fill="none" stroke="#7e9b27" stroke-width="3" d="M131.86,-252.16C143.27,-252.16 155.26,-252.16 167.01,-252.16"/>
-<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="166.85,-256.36 178.85,-252.16 166.85,-247.96 166.85,-256.36"/>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M145.11,-250.07C156.37,-250.07 168.06,-250.07 179.48,-250.07"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="179.4,-254.27 191.4,-250.07 179.4,-245.87 179.4,-254.27"/>
 </g>
 <g id="node3" class="node">
 <title>n2</title>
-<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M508.93,-291.76C508.93,-291.76 377.58,-291.76 377.58,-291.76 371.58,-291.76 365.58,-285.76 365.58,-279.76 365.58,-279.76 365.58,-224.56 365.58,-224.56 365.58,-218.56 371.58,-212.56 377.58,-212.56 377.58,-212.56 508.93,-212.56 508.93,-212.56 514.93,-212.56 520.93,-218.56 520.93,-224.56 520.93,-224.56 520.93,-279.76 520.93,-279.76 520.93,-285.76 514.93,-291.76 508.93,-291.76"/>
-<text xml:space="preserve" text-anchor="middle" x="443.25" y="-243.16" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Lambat?</text>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M492.51,-289.67C492.51,-289.67 391.11,-289.67 391.11,-289.67 385.11,-289.67 379.11,-283.67 379.11,-277.67 379.11,-277.67 379.11,-222.47 379.11,-222.47 379.11,-216.47 385.11,-210.47 391.11,-210.47 391.11,-210.47 492.51,-210.47 492.51,-210.47 498.51,-210.47 504.51,-216.47 504.51,-222.47 504.51,-222.47 504.51,-277.67 504.51,-277.67 504.51,-283.67 498.51,-289.67 492.51,-289.67"/>
+<text xml:space="preserve" text-anchor="middle" x="441.81" y="-241.07" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Slow?</text>
 </g>
 <g id="edge2" class="edge">
 <title>n1&#45;&gt;n2</title>
-<path fill="none" stroke="#7e9b27" stroke-width="3" d="M313.25,-252.16C324.36,-252.16 336.13,-252.16 347.85,-252.16"/>
-<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="347.78,-256.36 359.78,-252.16 347.78,-247.96 347.78,-256.36"/>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M325.68,-250.07C337.34,-250.07 349.64,-250.07 361.69,-250.07"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="361.33,-254.27 373.33,-250.07 361.33,-245.87 361.33,-254.27"/>
 </g>
 <g id="node4" class="node">
 <title>n3</title>
-<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M762.02,-309.76C762.02,-309.76 586.49,-309.76 586.49,-309.76 580.49,-309.76 574.49,-303.76 574.49,-297.76 574.49,-297.76 574.49,-206.56 574.49,-206.56 574.49,-200.56 580.49,-194.56 586.49,-194.56 586.49,-194.56 762.02,-194.56 762.02,-194.56 768.02,-194.56 774.02,-200.56 774.02,-206.56 774.02,-206.56 774.02,-297.76 774.02,-297.76 774.02,-303.76 768.02,-309.76 762.02,-309.76"/>
-<text xml:space="preserve" text-anchor="middle" x="674.25" y="-261.16" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Simpan atau</text>
-<text xml:space="preserve" text-anchor="middle" x="674.25" y="-225.16" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">buang</text>
+<path fill="#f3f8e2" stroke="#7e9b27" stroke-width="3" d="M755.15,-289.67C755.15,-289.67 570.47,-289.67 570.47,-289.67 564.47,-289.67 558.47,-283.67 558.47,-277.67 558.47,-277.67 558.47,-222.47 558.47,-222.47 558.47,-216.47 564.47,-210.47 570.47,-210.47 570.47,-210.47 755.15,-210.47 755.15,-210.47 761.15,-210.47 767.15,-216.47 767.15,-222.47 767.15,-222.47 767.15,-277.67 767.15,-277.67 767.15,-283.67 761.15,-289.67 755.15,-289.67"/>
+<text xml:space="preserve" text-anchor="middle" x="662.81" y="-241.07" font-family="Inter, Arial, sans-serif" font-size="30.00" fill="#1b1b1f">Keep or drop</text>
 </g>
 <g id="edge3" class="edge">
 <title>n2&#45;&gt;n3</title>
-<path fill="none" stroke="#7e9b27" stroke-width="3" d="M522.42,-252.16C533.52,-252.16 545.12,-252.16 556.76,-252.16"/>
-<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="556.63,-256.36 568.63,-252.16 556.63,-247.96 556.63,-256.36"/>
+<path fill="none" stroke="#7e9b27" stroke-width="3" d="M505.86,-250.07C516.9,-250.07 528.7,-250.07 540.69,-250.07"/>
+<polygon fill="#7e9b27" stroke="#7e9b27" stroke-width="3" points="540.57,-254.27 552.57,-250.07 540.57,-245.87 540.57,-254.27"/>
 </g>
 </g>
 </svg>
