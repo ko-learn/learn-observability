@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Metrik ialah angka yang direkam berulang sepanjang waktu. Hampir semua metrik jatuh ke tiga jenis, dan memilih jenis yang salah menghasilkan grafik yang menyesatkan.
 
+![Ilustrasi untuk bab Counter, Gauge, dan Histogram](../../../assets/chapter-art/metrics-counters-gauges-histograms.svg)
+
 ## Counter: hanya naik
 
 Counter ialah angka yang cuma bertambah (atau di-reset ke nol saat proses mulai ulang). Contohnya jumlah permintaan, jumlah error, atau jumlah byte terkirim. Nilai mutlaknya jarang berguna: "seratus juta permintaan sejak server menyala" nggak menjelaskan apa pun. Yang berguna ialah lajunya, yaitu selisih antar-waktu dibagi lamanya.

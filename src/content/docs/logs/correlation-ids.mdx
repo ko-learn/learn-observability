@@ -7,6 +7,8 @@ sidebar:
 
 Server melayani ratusan permintaan sekaligus, dan baris log mereka saling bercampur. Saat satu pelanggan melapor masalah, kamu butuh semua baris yang menyangkut permintaan itu, dan hanya itu. Correlation ID, kadang disebut request ID, memungkinkannya.
 
+![Ilustrasi untuk bab Correlation ID](../../../assets/chapter-art/logs-correlation-ids.svg)
+
 ## Masalah log yang bercampur
 
 Tanpa id, log dua permintaan yang berjalan bersamaan tampak seperti ini: baris dari permintaan A, lalu B, lalu A lagi. Kamu nggak bisa tahu baris mana milik siapa. Solusinya ialah memberi setiap permintaan id unik pada saat masuk, dan menyertakan id itu di setiap baris log yang berkaitan dengannya.

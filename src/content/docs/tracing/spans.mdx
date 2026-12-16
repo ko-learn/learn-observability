@@ -9,6 +9,8 @@ import { Aside } from '@astrojs/starlight/components';
 
 Saat sebuah permintaan melewati lima layanan dan lambat, metrik cuma bilang "lambat". Trace menunjukkan di bagian mana. Satu trace ialah seluruh perjalanan sebuah permintaan, dan tiap langkahnya disebut span.
 
+![Ilustrasi untuk bab Trace dan Span](../../../assets/chapter-art/tracing-spans.svg)
+
 ## Anatomi span
 
 Span mencatat satu unit pekerjaan: namanya, kapan mulai, berapa lama, dan span induknya. Span tanpa induk ialah akar, biasanya permintaan masuk. Span lain menjadi anaknya: panggilan ke database, panggilan ke layanan lain, atau fungsi yang layak diukur. Hubungan induk dan anak membentuk pohon yang menggambarkan struktur sebuah permintaan.

@@ -7,6 +7,8 @@ sidebar:
 
 Trace baru berguna kalau menyambung antar-layanan. Layanan A memanggil B, B memanggil C, dan ketiganya harus tahu bahwa mereka bagian dari satu permintaan yang sama. Itu dicapai dengan meneruskan sedikit informasi lewat header.
 
+![Ilustrasi untuk bab Propagasi Konteks dan Sampling](../../../assets/chapter-art/tracing-propagation.svg)
+
 ## Header traceparent
 
 Standar W3C Trace Context mendefinisikan header `traceparent` dengan empat bagian yang dipisahkan tanda hubung: versi, id trace, id span pemanggil, dan bendera. Id trace tetap sama di seluruh perjalanan, tapi id span berganti di tiap langkah. Layanan penerima membaca header itu, lalu membuat span anak yang menunjuk ke span pemanggil.
