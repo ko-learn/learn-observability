@@ -5,13 +5,13 @@ sidebar:
   order: 2
 ---
 
-Average latency almost always lies. Ten fast requests and one very slow one produce an average that represents nobody. Percentiles tell the user's experience more honestly, and an SLO turns it into a target you can manage.
+If a rich person walks into a small cafe, the "average guest" is suddenly a millionaire. Nothing has changed for anyone else. Average latency has the same problem. Take ten fast requests and one very slow one, and you get an average that fits nobody. Percentiles tell you more honestly what users feel, and with an SLO, you turn that into a goal that you can work with.
 
 ![Illustration for the chapter Percentiles and SLOs](../../../assets/chapter-art/metrics-percentiles-slo.svg)
 
 ## Percentiles
 
-The 95th percentile (p95) is the value that only five percent of observations exceed. It means ninety-five out of a hundred requests are faster than that. p50 is the median, and p99 shows the slowest tail. The tail matters because users who use your service often will almost certainly hit it, and one web page can trigger dozens of requests, so a single slow one is enough to make the page feel slow.
+The 95th percentile (p95) is the value that only five percent of requests go over. So ninety-five of a hundred requests are faster than that. p50 is the median, and p99 shows you the slowest ones. These slow ones matter. People who use your service often will almost certainly hit one. And one web page can start dozens of requests, so a single slow one is enough to make the page feel slow.
 
 Ten latencies (ms): 90, 95, 100, 102, 105, 110, 115, 120, 130, 4000.
 
@@ -22,32 +22,35 @@ Ten latencies (ms): 90, 95, 100, 102, 105, 110, 115, 120, 130, 4000.
 | p90 | 130 ms |
 | p99 | 4000 ms |
 
-Nine of ten requests finished in 130 ms or less, but the average shows nearly 500 ms. That number describes no request at all. p50 and p90 show the usual experience, and p99 shows that there is one very bad request that needs investigating.
+Nine of the ten requests finished in 130 ms or less, but the average is almost 500 ms. Not one request looks like that number. p50 and p90 show you the normal case. p99 tells you that there's one very bad request, and you should find out why.
 
-Don't average percentiles from several servers. Percentiles can't be added up. Combine the raw data or the histograms, then compute the percentile from the combined set.
+Don't take the average of percentiles from several servers. You can't add percentiles up. Put the raw data or the histograms together first, then work out the percentile from all of it.
 
 ## SLI, SLO, and the error budget
 
-An SLI (service level indicator) is the measure you choose: for example the percentage of requests that succeed and finish under 300 ms. An SLO (service level objective) is the target: 99.9 percent over 30 days. The gap between 100 percent and your target is the error budget, the number of failures that may happen without breaking the promise.
+An SLI (service level indicator) is what you measure, for example the percentage of requests that succeed and finish under 300 ms. An SLO (service level objective) is your goal: 99.9 percent over 30 days. The space between your goal and 100 percent is the error budget. That's how many failures you may have and still keep your promise.
 
 | Case | Allowed to fail | Failed | Budget left |
 | --- | --- | --- | --- |
 | 600 failures | 2,000 | 600 | 1,400 |
 | 2,400 failures | 2,000 | 2,400 | -400 |
 
-The downtime budget for 30 days with a 99.9 percent SLO is 43.2 minutes.
+With an SLO of 99.9 percent, you may be down for 43.2 minutes in 30 days.
 
-With a 99.9 percent target over two million requests, you may fail 2,000 times. Failing 600 times still leaves budget. Failing 2,400 times means the budget is exceeded and the promise is broken.
+If your goal is 99.9 percent and you get two million requests, 2,000 of them may fail. With 600 failures, you still have some budget. With 2,400, you've used too much, and you broke your promise.
 
 ## Using the error budget for decisions
 
-The error budget turns the debate "we need to be more reliable" into a number. While budget remains, the team is free to ship new features and take risks. When the budget is nearly gone, priorities shift to reliability: hold back risky releases, fix the sources of failure. That way, speed and reliability no longer fight without rules.
+People can argue forever about "we need to be more reliable". The error budget gives you a number for it. As long as there's budget left, the team can ship new features and take risks. When it's almost gone, reliability comes first: wait with risky releases, and fix the things that fail. So speed and reliability don't have to fight anymore, because there's a clear rule.
 
-Choose an SLO that matches what users expect, not the best you can achieve. A 100 percent target is unreasonable and unnecessary: users can't tell 99.99 from 99.999 percent anyway, because their own networks and devices fail more often.
+Choose an SLO that fits what your users expect, and not the best number that you can reach. A goal of 100 percent isn't realistic, and nobody needs it. Users can't tell 99.99 from 99.999 percent anyway, because their own networks and devices fail more often.
 
 ## Summary
 
-- Averages hide the real experience. Use the p50, p95, and p99 percentiles.
-- Percentiles can't be averaged across servers. Combine raw data or histograms first.
-- An SLO is a target on an SLI, and the error budget is its gap from 100 percent.
-- Use the error budget to decide when to ship features and when to fix reliability.
+An average hides what users really feel, so use the percentiles p50, p95, and p99. You can't take the average of percentiles from many servers. First put the raw data or the histograms together.
+
+An SLO is a goal for an SLI, and the error budget is the space between that goal and 100 percent. Use the budget to decide when to ship features and when to work on reliability.
+
+---
+
+**Reviewer's Note:** With only ten requests, p99 is simply the slowest one, so it doesn't tell you much. You need at least a few hundred requests in a time window before p99 means something. Also, there's more than one way to calculate a percentile. Some tools take a real value from the list, as here, and others calculate a value between two of them. So small differences between tools are normal.

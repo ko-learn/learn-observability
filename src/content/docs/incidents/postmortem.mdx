@@ -5,19 +5,19 @@ sidebar:
   order: 2
 ---
 
-After an incident ends, the most valuable work is just starting: learning from it. A postmortem is a document that records what happened, why, and what will change. Its goal is to prevent similar problems, not to punish anyone.
+After every plane accident, experts write a report. They don't write it to punish the pilot. They want to make sure that it never happens again, and that's one reason why flying is so safe. When an incident is over, this important work starts for you too. A postmortem is a document that says what happened, why, and what you'll change. Its goal is to prevent the next problem, and not to punish anyone.
 
 ![Illustration for the chapter Postmortems Without Blame](../../../assets/chapter-art/incidents-postmortem.svg)
 
 ## Blameless doesn't mean not accountable
 
-The blameless principle starts from an observation: people rarely make mistakes out of carelessness. They make reasonable decisions based on the information they had at the time. If someone deletes the wrong table, the question isn't "who was careless?", but "why did the system allow one command to delete production data without confirmation?". If the person is the one punished, the team learns to hide problems, and the next incident becomes harder to understand.
+A blameless postmortem starts from something we see again and again: people rarely make mistakes because they don't care. They decide with the information that they have at that moment. If someone deletes the wrong table, don't ask "who was careless?". Ask "why did the system let one command delete production data without a question?". If you punish the person, the team learns to hide problems, and the next incident is even harder to understand.
 
-Accountability is still there, but in the form of clear follow-ups: who fixes what, and when.
+People are still responsible, but in another way: with clear tasks. Who fixes what, and until when?
 
 ## A fixed template
 
-The same template for every incident makes postmortems easy to write and compare. Useful sections: summary and impact, timeline, root cause and contributing factors, what went well, what went badly, and follow-ups.
+If you use the same template for every incident, postmortems are easy to write and to compare. Good sections are: summary and impact, timeline, root cause and other things that played a part, what went well, what went badly, and follow-ups.
 
 ```md title="postmortem.md"
 # Postmortem: payments failed on January 14
@@ -42,28 +42,31 @@ The new cache key format was not compatible with old entries, and no test loaded
 - [ ] Fix the alert so it fires within 5 minutes (due: 2026-02-10)
 ```
 
-Look at the root cause section. It names a condition of the system, not the name of the person who shipped it. And note too that the third follow-up has no owner yet. That is exactly the kind of gap that needs to be caught.
+Look at the root cause section. It names a problem in the system, and not the person who shipped the release. Also look at the third follow-up. It has no owner yet, and that's exactly the kind of gap that you need to find.
 
 ## Checking completeness
 
-A good postmortem is only useful if its follow-ups get done. Two simple checks before the postmortem is published.
+A postmortem only helps if someone really does the follow-ups. Do two simple checks before you publish it.
 
 | Check | Result on the example |
 | --- | --- |
 | All required sections are present (summary, impact, timeline, root cause, follow-ups) | Complete |
 | Every follow-up has an owner | Not yet: "Fix the alert so it fires within 5 minutes" |
 
-The second check catches follow-ups without an owner. A follow-up without an owner almost certainly won't get done, because everyone assumes someone else will do it. Put this check in the document review checklist, or automate it through CI if your team already has the flow for it.
+The second check finds follow-ups without an owner. Almost certainly, nobody will do those, because everyone thinks that someone else will. Put this check on the list for your document review, or let CI do it if your team already works that way.
 
 ## The root cause is a web, not a single point
 
-The "five whys" method helps dig deeper, but don't stop at one answer. An incident rarely has one cause. Usually several factors happen to meet: a risky change, a test that didn't cover the case, a slow alert, and a release that went to all users at once. Record all of them as contributing factors. Each factor is a chance to improve.
+The "five whys" method helps you look deeper, but don't stop at one answer. An incident rarely has just one cause. Usually, several things come together: a risky change, a test that missed the case, a slow alert, and a release that went to all users at once. Write them all down. Each one is a chance to get better.
 
-Share the postmortem widely and discuss it in a short meeting. An incident the whole team learns from protects more people than one stored in someone's personal folder.
+Share the postmortem with many people, and talk about it in a short meeting. If the whole team learns from an incident, that protects more people than a file in someone's own folder.
 
 ## Summary
 
-- A blameless postmortem asks why the system allowed the mistake, not who made it.
-- Use a fixed template: summary, impact, timeline, root cause, and follow-ups.
-- Every follow-up needs an owner and a deadline. A simple checklist can make sure of that.
-- An incident rarely has a single cause. Record every contributing factor and share the results.
+A blameless postmortem asks why the system allowed the mistake, and not who made it. Always use the same template: summary, impact, timeline, root cause, and follow-ups. Every follow-up needs an owner and a date, and a simple checklist makes sure of that.
+
+An incident rarely has only one cause. Write down everything that played a part, and share what you learned.
+
+---
+
+**Reviewer's Note:** The example template is missing two of the sections that the text recommends: "what went well" and "what went badly". Add them when you copy it. Before you share a postmortem widely, take out customer names, tokens, and details of security holes that you haven't fixed yet.

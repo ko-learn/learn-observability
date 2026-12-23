@@ -5,13 +5,13 @@ sidebar:
   order: 2
 ---
 
-A trace is only useful if it connects across services. Service A calls B, B calls C, and all three must know they are part of the same request. That is done by passing a little information along in a header.
+In a relay race, the runners change, but the stick stays the same. If one runner drops it, the race is over. A trace works like that across services. Service A calls B, and B calls C, and all three must know that they work on the same request. To do that, they pass a little information along in a header.
 
 ![Illustration for the chapter Context Propagation and Sampling](../../../assets/chapter-art/tracing-propagation.svg)
 
 ## The traceparent header
 
-The W3C Trace Context standard defines a `traceparent` header with four parts separated by hyphens: version, trace id, caller span id, and flags. The trace id stays the same through the whole journey, but the span id changes at every step. The receiving service reads the header, then creates a child span that points to the caller's span.
+The W3C Trace Context standard describes a header called `traceparent`. It has four parts with hyphens in between: version, trace id, caller span id, and flags. The trace id stays the same for the whole trip, but the span id changes at every step. The service that gets the header reads it, then makes a child span that points to the span of the caller.
 
 An example header: `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`
 
@@ -22,30 +22,33 @@ An example header: `00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`
 | Caller span id | 00f067aa0ba902b7 | Changes at every step |
 | Flags | 01 | The first bit is on: this trace is recorded |
 
-The last flag holds the sampling decision: its first bit is one if this trace should be recorded. A malformed header must be safely ignored, not make the service fail, because the header comes from outside and can't be trusted.
+The last part, the flags, tells you about sampling: if the first bit is one, this trace should be stored. If the header is broken, just ignore it. Your service must not fail because of it. The header comes from outside, so you can't trust it.
 
 ## Connecting across services
 
-When calling another service, create a new span for that call, then send `traceparent` with the same trace id and that new span id. Almost every observability library, like OpenTelemetry, does this automatically for common HTTP clients. What you need to make sure of is that every outgoing path, including message queues and scheduled jobs, carries the context too. A path that gets missed breaks the trace into two pieces that don't know each other.
+When you call another service, make a new span for that call. Then send `traceparent` with the same trace id and the id of the new span. Almost every observability library, like OpenTelemetry, does this automatically for the common HTTP clients. Your job is to check that nothing is missing. Every way out of your service must pass the context on, also message queues and scheduled jobs. If you forget one, the trace breaks into two pieces that know nothing about each other.
 
 ```text
 incoming: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 outgoing: 00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01
 ```
 
-The incoming header and the header sent to the next service are shown above. The trace id and flags stay the same, but the span id changes. The next service will take it as its parent.
+Above, you see the header that came in and the header that goes to the next service. The trace id and the flags stay the same, but the span id is new. The next service will use it as its parent.
 
 ## Sampling
 
-Recording every trace is expensive: storage, network, and a little execution time. Most systems keep only a share through sampling. The easiest way is head-based sampling: the decision is made at the start, when the request comes in, and passed along through the flag above. So that all services agree without coordinating, the decision is computed from the trace id.
+It's expensive to store every trace. You pay for storage and network, and it takes a little time in each request. So most systems only keep some of them, which is called sampling. The easiest way is head-based sampling. You decide at the start, when the request comes in, and pass the decision on with the flag above. All services should agree without asking each other, so they work the decision out from the trace id.
 
-For example, at a 10 percent rate: the last four characters of the trace id are turned into a number from 0 to 1, and the trace is recorded if the number is below 0.1. Out of a thousand traces, about a hundred are selected. Any service that computes from the same id reaches the same answer.
+Say you want to keep 10 percent. You turn the last four characters of the trace id into a number from 0 to 1, and you keep the trace if the number is below 0.1. Out of a thousand traces, you keep about a hundred. Every service that uses the same id gets the same answer.
 
-The weakness of head-based sampling is that it decides before knowing whether the request is interesting. A trace containing an error or a very slow request may get thrown away. Tail-based sampling postpones the decision until the trace is complete and keeps everything that failed or was slow, but it needs infrastructure that holds traces temporarily. A mixed approach is also common: a small random sample for the general picture, plus always keeping the errors.
+Head-based sampling has one weak point: it decides before it knows whether the request is interesting. It may throw away a trace with an error, or a very slow one. Tail-based sampling waits until the trace is complete and keeps everything that failed or was slow. But for that, you need a system that holds the traces for a while. Many teams mix both: a small random sample for the general picture, and all the errors.
 
 ## Summary
 
-- The `traceparent` header carries the trace id, the caller span id, and the sampling flag between services.
-- Make sure every outgoing path, including queues and scheduled jobs, passes the context along. A path that gets missed breaks the trace.
-- Sampling controls cost. Head-based is simple, tail-based keeps the interesting traces.
-- Compute the sampling decision from the trace id so every service agrees without coordinating.
+The `traceparent` header carries the trace id, the caller's span id, and the sampling flag from one service to the next. Make sure that every way out of your service passes it on, also queues and scheduled jobs. If you miss one, the trace breaks.
+
+With sampling, you control the cost. Head-based sampling is simple, and tail-based sampling keeps the interesting traces. Work the decision out from the trace id, so every service agrees without asking the others.
+
+---
+
+**Reviewer's Note:** If anyone on the internet can call your service, they can send `traceparent` with the sampling flag on in every request. Then you store every trace, and you pay for it. At the edge of your system, start a new trace or make your own sampling decision, and only trust the flag from your own services.

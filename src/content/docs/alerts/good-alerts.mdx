@@ -7,33 +7,33 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A bad alert is more dangerous than no alert. After being woken at midnight a few times by warnings that turned out to be unimportant, people start ignoring them, and one day a real warning gets ignored too.
+You know the story of the boy who cried "wolf" too often. When the wolf really came, nobody believed him. A bad alert is more dangerous than no alert. If it wakes people at midnight a few times and nothing is wrong, they start to ignore it. One day, they ignore a real one too.
 
 ![Illustration for the chapter Alerts Worth Waking Someone For](../../../assets/chapter-art/alerts-good-alerts.svg)
 
 ## Alert on symptoms, not causes
 
-A symptom is something the user feels: a slow page, a failed payment, a service that won't open. A cause is the technical thing behind it: high CPU, a nearly full disk, one server down. A symptom-based alert fires only when users are really affected, and that is the only thing worth waking someone for. High CPU that doesn't make anyone wait longer is information, not an emergency.
+A symptom is something that the user feels: a slow page, a failed payment, a service that won't open. A cause is the technical thing behind it: a high CPU, a disk that's almost full, one server that's down. An alert on a symptom only fires when users really have a problem, and that's the only good reason to wake someone. If the CPU is high but nobody waits longer, that's just information, not an emergency.
 
 ![From user symptom to action](../../../assets/diagrams/alert-chain.svg)
 
-Cause alerts still work as tickets for working hours, but keep them off someone's phone at night. Page for what needs action now, ticket for what can wait.
+Alerts on causes still have a use: as tickets for working hours. But keep them off people's phones at night. Send a page for what needs action now, and a ticket for what can wait.
 
 ## Duration reduces false alarms
 
-Short spikes often go away on their own. An alert that fires on a single bad reading will often be wrong. Add a duration condition: the condition must last for several readings in a row before the alarm fires.
+Short spikes often go away by themselves. If an alert fires after a single bad reading, it's often wrong. So add a duration: the problem must be there for several readings in a row before the alarm goes off.
 
 | Step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Errors (%) | 0.5 | 0.4 | 6 | 0.6 | 0.5 | 5 | 7 | 8 | 9 | 0.5 |
 
-With a 5 percent threshold: the rule without a duration fires at step 2, but the rule that waits for 3 steps in a row fires at step 8.
+Say the limit is 5 percent. The rule without a duration fires at step 2. The rule that waits for 3 steps in a row fires at step 8.
 
-The rule without a duration fires on the single spike at step 2, which goes away by itself. The rule with a duration waits until the condition holds and fires at step 8, when the problem is real. The price: the alarm comes a few steps late.
+The rule without a duration fires on the one spike at step 2, and that goes away by itself. The rule with a duration waits and fires at step 8, when there's a real problem. The price is that the alarm comes a few steps late.
 
 ## Burn rate from the SLO
 
-A more mature approach is to alert on how fast the error budget is burning. If a month's budget is gone in two hours, that is an emergency. If it drains slowly across the month, a ticket is enough. A burn rate of 1 means the budget runs out exactly at the end of the period, and a burn rate of 14 means it runs out in about two days.
+When you have more experience, you can alert on how fast you use up your error budget. If the budget for a month is gone in two hours, that's an emergency. If it slowly goes down over the month, a ticket is enough. This speed is called the burn rate. At a burn rate of 1, the budget runs out exactly at the end of the period. At 14, it's gone in about two days.
 
 | Errors | Burn rate (99.9% SLO) |
 | --- | --- |
@@ -41,21 +41,24 @@ A more mature approach is to alert on how fast the error budget is burning. If a
 | 1.44% | 14.4 |
 | 0.05% | 0.5 |
 
-With a 99.9 percent SLO, an error rate of 0.1 percent means a burn rate of 1, exactly the speed that runs out at the end of the month. An error rate of 1.44 percent means a burn rate of 14.4: a month's budget gone in about two days, and that is worth waking someone. Combining two time windows, one short and one long, keeps alerts fast but not noisy.
+With an SLO of 99.9 percent, an error rate of 0.1 percent is a burn rate of 1. The budget then lasts exactly until the end of the month. An error rate of 1.44 percent is a burn rate of 14.4. The budget for the month is gone in about two days, and that's worth waking someone. If you combine two time windows, a short one and a long one, your alerts are fast and still not noisy.
 
 ## Every alert needs an action
 
-Before creating an alert, answer: what will the receiver do? If the answer is "look first", that is a dashboard, not an alert. Put in the alert message: what happened, how bad it is, and a link to the runbook, a short document with the first steps to check and recover. A clear runbook lets a new person handle a three a.m. alarm without panic.
+Before you make an alert, answer one question: what will the person who gets it do? If the answer is "first have a look", you need a dashboard and not an alert. In the message, say what happened and how bad it is, and add a link to the runbook. That's a short document with the first steps to check the problem and fix it. With a clear runbook, even someone new can handle an alarm at three in the morning and stay calm.
 
-Review alerts regularly, and delete the ones that fire often but never lead to action.
+Look at your alerts regularly. If one fires often but nobody ever does anything, delete it.
 
 <Aside type="tip" title="If an AI agent does the work">
-Agents like creating many threshold-based alerts without thinking about who receives them. Ask for every alert to come with three things: the user symptom it represents, the receiver's first action, and the reason for the threshold value.
+Agents like to make many alerts with fixed limits, and they don't think about who gets them. Ask for three things with every alert: which problem of the user it stands for, what the person should do first, and why the limit has this value.
 </Aside>
 
 ## Summary
 
-- Alert on symptoms that users feel. Technical causes can just be tickets for working hours.
-- A duration condition cuts false alarms from brief spikes, at the cost of a slightly late alarm.
-- Burn rate from the SLO tells an emergency from a slow leak.
-- Every alert needs a clear action and a runbook. Delete noisy alerts.
+Alert on symptoms, because users feel those. Technical causes can be tickets for working hours. With a duration, you get fewer false alarms from short spikes, but the alarm comes a little later. The burn rate from your SLO tells you whether it's an emergency or a slow leak.
+
+Every alert needs a clear action and a runbook. Delete the noisy ones.
+
+---
+
+**Reviewer's Note:** In the table, step 5 has exactly 5 percent, and the text counts from step 6. So the rule here is "more than 5 percent". With "5 percent or more", the alarm would fire at step 7. Write down which one you mean. There's also one exception to "causes are only tickets": some causes will certainly hurt users very soon, such as a disk that will be full in an hour or a certificate that ends tomorrow. Those are worth an early warning.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Free-text logs are pleasant for people to read, but hard for machines to read. When the line count reaches millions, you need to ask your logs questions the way you ask a database. Structured logs make that possible.
+A shoebox full of receipts has all your data, but try to find out how much you spent on coffee in May. With a table, it takes a second. Logs as free text are nice for people to read, but hard for machines. When you have millions of lines, you want to ask your logs questions, just like you ask a database. With structured logs, you can.
 
 ![Illustration for the chapter Structured Logs](../../../assets/chapter-art/logs-structured-logs.svg)
 
 ## From text to JSON
 
-Compare two ways of recording the same failure. The text version puts the values inside a sentence. The structured version puts each value in its own field.
+Here are two ways to write down the same failure. The text version puts the values in a sentence. The structured version gives each value its own field.
 
 ```js
 console.log(JSON.stringify({ level: 'error', msg: 'payment failed', orderId: 42 }));
@@ -23,11 +23,11 @@ console.log(JSON.stringify({ level: 'error', msg: 'payment failed', orderId: 42 
 {"level":"error","msg":"payment failed","orderId":42}
 ```
 
-One line, one JSON object. Now a search tool can filter `level=error`, group by `orderId`, or count failures, without parsing sentences with fragile regular expressions. If someone changes the word "failed" to something else, your search doesn't break, because you search the field, not the sentence.
+One line, one JSON object. Now a search tool can filter by `level=error`, group by `orderId`, or count failures. You don't need a regular expression that breaks easily. And if someone replaces the word "failed" with another one, your search still works, because it looks at the field and not at the sentence.
 
 ## A small, consistent logger
 
-Instead of calling `console.log` everywhere, build one logger that guarantees the same shape: time, level, message, and extra fields. The logger can also fill in fields that are always needed, like the service name.
+Don't call `console.log` everywhere. Write one logger that always gives you the same shape: time, level, message, and extra fields. The logger can also add the fields that you always need, like the name of the service.
 
 ```js
 function createLogger(service, write = console.log) {
@@ -51,15 +51,15 @@ logger.error('payment failed', { orderId: 42, reason: 'card_declined' });
 {"time":"2026-01-15T10:00:00Z","level":"error","service":"checkout","msg":"payment failed","orderId":42,"reason":"card_declined"}
 ```
 
-The time is deliberately fixed so the example output can be matched. In a real program, fill it with `new Date().toISOString()`.
+The time is always the same here, on purpose, so you can compare your output with ours. In a real program, use `new Date().toISOString()`.
 
 ## Levels with a firm meaning
 
-Levels tell you how important a line is. Use them with discipline so filtering means something. Error means something failed and needs attention. Warn means something is off but the system is still running. Info records normal business events. Debug holds details for developers and is usually off in production. A common mistake: logging every expected failure, like a wrong password, as an error, so the error level fills with noise and the real problems drown.
+The level says how important a line is. If everyone uses levels in the same way, your filters mean something. Error means that something failed and someone should look at it. Warn means that something isn't right, but the system still runs. Info is for normal events in your business. Debug has details for developers, and it's usually off in production. Here's a common mistake: people log every normal failure, like a wrong password, as an error. Then the error level is full of noise, and nobody sees the real problems.
 
 ## Masking sensitive data
 
-Logs are often kept for a long time, copied into many systems, and read by many people. Don't write passwords, tokens, card numbers, or the content of private messages. The safest way is a list of fields that the logger masks automatically.
+Logs often stay around for a long time, end up in many systems, and many people read them. So don't write passwords, tokens, card numbers, or the text of private messages. The safest way is a list of fields that the logger always hides.
 
 ```js
 const SECRET_FIELDS = ['password', 'token', 'cardNumber'];
@@ -78,12 +78,15 @@ console.log(JSON.stringify(redact({ user: 'ani', password: 'secret123', token: '
 ```
 
 <Aside type="tip" title="If an AI agent does the work">
-Agents often write `console.log(request)` or `console.log(user)` while debugging and forget to remove it. Look for logs that print a whole object, and make sure no sensitive field gets carried into production.
+Agents often write `console.log(request)` or `console.log(user)` while they debug, and then forget to remove it. Look for logs that print a whole object, and make sure that no sensitive field gets into production.
 </Aside>
 
 ## Summary
 
-- Structured logs put each value in its own field, so they can be searched and counted without parsing sentences.
-- One shared logger guarantees a consistent shape: time, level, service, message, and extra fields.
-- Use levels firmly, and don't mark expected failures as errors.
-- Mask sensitive data automatically in the logger, rather than relying on the code author's memory.
+In a structured log, each value has its own field. So you can search and count, and you don't have to take sentences apart. Use one shared logger, so every line has the same shape: time, level, service, message, and extra fields.
+
+Use the levels strictly, and don't log normal failures as errors. Let the logger hide sensitive data automatically, because people forget.
+
+---
+
+**Reviewer's Note:** The `redact` example only looks at the top level and at exact names. It misses `user.password`, `Password`, or a token inside a text. Use a logger that can also hide nested fields (pino, for example, has a `redact` option). Safer still, only log the fields that you've allowed. Also, in `createLogger`, extra fields come last, so a field called `level` or `msg` replaces the real one.

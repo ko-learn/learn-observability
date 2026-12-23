@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Every request produces a trace, and in a busy system the number is huge. Keeping all of them is expensive in storage and network. Sampling means keeping only some, hoping that what's kept is representative enough.
+To know how a soup tastes, you don't have to eat the whole pot. One spoon is enough, if you stir first. Every request makes a trace, and a busy system makes a huge number of them. It's expensive to store and send them all. Sampling means that you only keep some, and hope that they show you what the rest looks like.
 
 ![Illustration for the chapter Sampling in Tracing](../../../assets/chapter-art/tracing-sampling.svg)
 
 ## Head sampling
 
-In head sampling, the decision to keep or drop is made at the start of the request, before anyone knows how it will turn out. The easiest way is to pick a fixed percentage, for example one in a hundred. The decision is passed to every service in the flow, so a trace is kept completely or not at all.
+With head sampling, you decide at the start of the request whether to keep the trace. At that point, nobody knows how it will end. The easiest way is a fixed percentage, for example one in a hundred. You pass the decision on to every service, so you have either the whole trace or nothing.
 
 ```js
 function headSample(traceId, percent) {
@@ -33,11 +33,11 @@ console.log('traces kept out of 10000:', kept);
 traces kept out of 10000: 1003
 ```
 
-About a tenth is kept. The advantage is that it's simple and cheap. The weakness: the decision is made without knowing the content, so a failed or slow trace can be thrown away just like an ordinary one. Yet those are the ones you need most.
+You keep about a tenth. This is simple and cheap. But you decide without knowing what's in the trace. So a failed or slow one can be thrown away just like a normal one, and those are the ones that you need most.
 
 ## Tail sampling
 
-Tail sampling postpones the decision until the trace is complete. That way the rules can look at the outcome: keep every trace with an error, keep every one slower than a threshold, and keep only a small share of the normal ones.
+Tail sampling waits until the trace is complete. So the rules can look at how it ended: keep every trace with an error, keep every slow one, and keep only a few of the normal ones.
 
 ![The tail sampling decision](../../../assets/diagrams/tail-flow.svg)
 
@@ -62,23 +62,26 @@ console.log(traces.filter(tailSample).map((t) => t.id));
 [ 2, 3, 20 ]
 ```
 
-The slow trace (2), the one with an error (3), and one normal sample (20) are kept, but the other ordinary traces are dropped. The result is small storage that holds the cases most valuable for debugging.
+You keep the slow trace (2), the one with an error (3), and one normal one (20). The other normal traces are gone. So you don't need much storage, and you still have the traces that help you most when you debug.
 
 ## The price
 
-Tail sampling needs to hold a whole trace in memory until it is complete before deciding, and all parts of a trace must arrive at the same decision point. That adds complexity and resource needs on the collector. Many teams combine the two: a coarse head sampling at the start to limit volume, then tail sampling to keep what matters.
+Tail sampling has to hold a whole trace in memory until it's complete, and only then can it decide. All parts of a trace must also arrive at the same place. That makes the collector more complicated, and it needs more resources. Many teams combine the two. First, a rough head sampling keeps the numbers down, and then tail sampling keeps what matters.
 
 ## Choosing the level
 
-Start with a question: how often do you really open traces, and for which cases? If it is almost always for errors and slow requests, a small tail sampling rule is enough. Also monitor what percentage is being kept, so changes in traffic don't quietly make costs jump or leave you with too little data.
+Start with a question: how often do you really open traces, and when? If it's almost always for errors and slow requests, a few simple tail sampling rules are enough. Also watch what percentage you keep. Otherwise, when your traffic changes, the cost can suddenly jump, or you may have too little data, and nobody notices.
 
 <Aside type="tip" title="If an AI agent does the work">
-Make sure a sampling configuration from an agent always keeps error traces and slow traces, not just a random percentage. Also check that the sampling decision is passed along through the context header so traces don't get cut in the middle.
+If an agent writes a sampling config, make sure that it always keeps error traces and slow traces, and not just a random percentage. Also check that the context header passes the decision on, so no trace is cut in the middle.
 </Aside>
 
 ## Summary
 
-- Sampling keeps only some traces to hold costs down.
-- Head sampling decides at the start: cheap, but it can drop traces that matter.
-- Tail sampling decides at the end, so errors and slow traces are always kept.
-- Tail sampling is more complex and needs resources, so it is often combined with a coarse head sampling.
+With sampling, you only keep some traces, so you pay less. Head sampling decides at the start. It's cheap, but it can throw away traces that matter. Tail sampling decides at the end, so you always keep the errors and the slow ones.
+
+Tail sampling is more complicated and needs more resources, so many teams put a rough head sampling in front of it.
+
+---
+
+**Reviewer's Note:** Know what happens when you combine both. If head sampling throws a trace away at the start, tail sampling never sees it, so you lose some errors again. The promise "we always keep errors" is only true without head sampling, or when head sampling keeps everything. Also, don't count your traffic or error rate from sampled traces. Use metrics for that, because they count every request.

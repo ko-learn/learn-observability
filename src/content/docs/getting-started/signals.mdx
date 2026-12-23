@@ -7,25 +7,25 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-Observability data falls into three signals. Each answers a different question, at a different cost, and they only feel powerful when used together.
+Think of a trip. Your diary says what happened, your step counter gives you one number per day, and the map shows how long each part took. The data for observability also comes in three kinds, called signals. Each one answers a different question and has a different price. They only become really strong when you use them together.
 
 ![Illustration for the chapter The Three Signals: Logs, Metrics, and Traces](../../../assets/chapter-art/getting-started-signals.svg)
 
 ## Logs: what happened
 
-A log is a record of events one by one, with context: "payment for order 42 failed because the card was declined". Logs answer "what happened to this request?" and are most useful for detail and reasons. Their weakness: the volume is big, and finding a single event among millions of lines needs good search.
+A log writes down events one by one, with details: "payment for order 42 failed because the card was declined". Logs answer the question "what happened to this request?", and they're best for details and reasons. The weak side: there are a lot of them, and you need a good search to find one event in millions of lines.
 
 ## Metrics: how often and how much
 
-Metrics are numbers summarized over time: requests per minute, percent errors, average memory use. Because they're already summarized, metrics are cheap to store and fast to display. Metrics answer "is something wrong, and how big is it?" and suit dashboards and alerts. Their weakness: they lose detail. A figure of 2 percent errors doesn't tell you which requests failed.
+Metrics are numbers over time: requests per minute, percent errors, average memory use. They're already added up, so they're cheap to store and fast to show. Metrics answer the question "is something wrong, and how big is it?", so they're good for dashboards and alerts. The weak side: the details are gone. When you see 2 percent errors, you don't know which requests failed.
 
 ## Traces: where the time went
 
-A trace follows one request across several services, with every step recorded as a span along with its duration. Traces answer "where did this request spend its time?" and are very valuable in systems made of many services. Their weakness: collecting them is costly, so usually only a share of requests is recorded.
+A trace follows one request through several services. It stores every step as a span, with the time that it took. Traces answer the question "where did this request spend its time?", and they help a lot when a system has many services. The weak side: they cost a lot to collect, so you usually only store some of the requests.
 
 ## One request, three views
 
-The table below shows one failed payment request, and what each signal recorded.
+The table below shows one payment request that failed, and what each signal stored about it.
 
 | Signal | What was recorded for the failed request |
 | --- | --- |
@@ -33,23 +33,26 @@ The table below shows one failed payment request, and what each signal recorded.
 | Metric | 1 of 1 requests errored |
 | Trace | validate 4 ms, charge-card 850 ms, total 854 ms |
 
-The metric says there was an error. The log says why: the card was declined. The trace says that almost all the time went into `charge-card`, not validation. Each signal answers one question, and the three complement each other.
+The metric says that there was an error. The log says why: the card was declined. The trace says that almost all the time went into `charge-card`, and not into the validation. Each signal answers one question, and together you get the full picture.
 
 ## A common investigation flow
 
-Usually you start from a metric: an alert fires because the error percentage went up. From the metric you narrow down: since when, in which service. Then you open traces of a few slow requests to see which part is the problem. Finally, you read the logs of that request to learn the error message and its context. For moving between signals to be smooth, the three must be linkable, usually through the same request id or trace id. That is the topic of the next chapters.
+Usually, you start with a metric: an alert comes in because the percentage of errors went up. Then you look closer. Since when, and in which service? Next, you open the traces of a few slow requests to see which part is the problem. Last, you read the logs of that request to find the error message and the details. This only works well if you can get from one signal to the next. Usually, they all share the same request id or trace id. The next chapters show how.
 
 ![Investigation flow from metric to trace to log](../../../assets/diagrams/investigation.svg)
 
-On cost, metrics are cheapest, logs are in the middle, and traces are the most expensive. Don't start by recording everything. Start with basic metrics and structured logs, then add traces when your system is split up enough that one request passes through several services.
+Metrics are the cheapest, logs are in the middle, and traces cost the most. So don't store everything from the start. Begin with simple metrics and structured logs. Add traces when your system has several services and one request goes through more than one of them.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent adds a new feature, ask it to also add one structured log for failures and one metric for count and duration. A feature that runs in production with no signals is a feature you will debug by guessing.
+When an agent adds a new feature, ask it to also add one structured log for failures, and one metric for count and duration. If a feature runs in production without any signals, you'll have to guess when it breaks.
 </Aside>
 
 ## Summary
 
-- Logs answer what happened, metrics answer how often and how much, and traces answer where the time went.
-- Metrics are cheap and suit alerts. Logs are rich in detail but large. Traces are expensive, so they're usually sampled.
-- An investigation usually goes from metric, to trace, to log.
-- Link the three through the same ids so moving between signals is smooth.
+Logs tell you what happened, metrics tell you how often and how much, and traces tell you where the time went. Metrics are cheap and good for alerts. Logs have many details, but they take a lot of space. Traces are expensive, so you usually only keep some of them.
+
+When you investigate, you usually go from a metric to a trace, and then to a log. Use the same ids in all three, so you can easily get from one to the next.
+
+---
+
+**Reviewer's Note:** "Metrics are cheapest and traces are the most expensive" is only true in general. It depends on how you use them. A metric with a user id as a label can cost more than all your logs, and many teams pay much more for logs than for traces, because they keep every log line but only a few traces.

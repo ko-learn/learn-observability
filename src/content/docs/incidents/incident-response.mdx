@@ -7,27 +7,27 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An incident is when a service gets worse than the acceptable limit. A good response doesn't depend on the most brilliant person who happens to be awake. It depends on clear, repeatable habits, so whoever is on call can carry it out.
+When a house is on fire, the firefighters don't first ask who left the stove on. They put the fire out. An incident is when a service gets worse than what you can accept. For a good response, you don't need the smartest person who happens to be awake. You need clear habits that everyone can repeat, so anyone on call can do it.
 
 ![Illustration for the chapter Handling Incidents](../../../assets/chapter-art/incidents-incident-response.svg)
 
 ## Restore first, find the cause later
 
-The most common mistake in the middle of an incident is to get busy hunting for the root cause while users are still affected. The first goal is to reduce the impact by any means: roll back the last release, switch a feature off with a flag, shift traffic to a healthy region, or add capacity. Mitigation doesn't have to fix the cause. If the ten o'clock release is suspected, rolling it back is faster than reading the code. The root cause is investigated after the service recovers.
+This is the most common mistake: people look for the root cause while users still have the problem. The first goal is to make things better for them in any way you can. Roll back the last release, turn a feature off with a flag, send traffic to a healthy region, or add capacity. This doesn't have to fix the cause. If you think that it was the release at ten o'clock, rolling back is faster than reading the code. Look for the root cause when the service works again.
 
 ![Stages of handling an incident](../../../assets/diagrams/incident-flow.svg)
 
 ## Clear roles
 
-When many people join, chaos is more dangerous than the problem itself. Set roles, even if one person holds two roles on a small team. The incident commander coordinates and decides, without helping fix things directly. The technical investigator finds and applies the mitigation. The communicator updates stakeholders and users regularly. The scribe writes the timeline. With this split, the person thinking hard doesn't have to be interrupted by "what's the status?".
+When many people join, the chaos can be worse than the problem itself. So give everyone a role, even if one person has two roles in a small team. The incident commander coordinates and decides, but doesn't help with the fix. The technical investigator finds a way to make it better and does it. The communicator regularly tells users and the rest of the company what's going on. The scribe writes the timeline. So nobody has to ask the person who's thinking hard, "what's the status?".
 
 ## Severity levels
 
-Set a simple scale so everyone agrees how serious an incident is and who gets woken up. For example, SEV1 for a main service down or data at risk, SEV2 for an important feature broken or part of the users affected, and SEV3 for a small disruption that can wait for working hours. Severity decides how fast the response is and how wide the communication goes, and it can be raised or lowered as information comes in.
+Use a simple scale, so everyone agrees how serious an incident is and who gets woken up. For example, SEV1 means that a main service is down or data is in danger. SEV2 means that an important feature is broken, or that some of the users have the problem. SEV3 is a small problem that can wait for working hours. The severity decides how fast you react and how many people you tell. You can raise or lower it when you learn more.
 
 ## Keeping a timeline
 
-Write down every important event with its time while the incident runs: when it started, when it was detected, when mitigation was applied, when it recovered. This record becomes the material for the postmortem, and from it two important numbers can be computed: time to detect and time to recover.
+While the incident runs, write down every important event with its time: when it started, when you noticed it, when you did something about it, and when it was over. You'll need this for the postmortem. It also gives you two important numbers: the time to detect and the time to recover.
 
 | Time | Event |
 | --- | --- |
@@ -37,21 +37,24 @@ Write down every important event with its time while the incident runs: when it 
 | 14:35 | release v2.4 rolled back |
 | 14:41 | errors back to normal |
 
-From that timeline: time to detect is 8 minutes (14:12 to 14:20), time to mitigate is 15 minutes after detection (14:20 to 14:35), and the total time affected is 29 minutes (14:12 to 14:41).
+From that timeline, you get these numbers. The time to detect is 8 minutes (14:12 to 14:20). The time to mitigate is 15 minutes after that (14:20 to 14:35). In total, users had the problem for 29 minutes (14:12 to 14:41).
 
-Those numbers show where the most time was lost. Eight minutes before the alert fired points to detection that can be improved. Fifteen minutes between detection and mitigation points to the process of deciding and applying the rollback. Without a timeline, improvement is based only on feelings.
+These numbers show you where most of the time went. It took eight minutes until the alert fired, so you can improve how you notice problems. Then it took fifteen minutes until the rollback, so look at how you decide and how you roll back. Without a timeline, you only have feelings to go by.
 
 ## Communication
 
-Give regular updates even if there is no new news, for example every thirty minutes: "we are still investigating, the impact is unchanged, next update at 15:00". Silence makes people guess the worst. Write honestly, clearly, and without jargon, because the readers often aren't engineers.
+Tell people regularly what's going on, even when there's nothing new. For example, every thirty minutes: "we are still investigating, the impact is unchanged, next update at 15:00". If you say nothing, people think the worst. Be honest and clear, and don't use technical words, because many readers aren't engineers.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent helps during an incident, limit it to safe tasks: summarizing logs, drafting the timeline, or proposing hypotheses. Don't let it apply mitigation in production without approval from the responsible human, because a wrong action can make the incident worse.
+If an agent helps during an incident, only give it safe tasks: a summary of the logs, a draft of the timeline, or ideas about what's wrong. Don't let it change anything in production unless the person in charge says yes. One wrong step can make the incident worse.
 </Aside>
 
 ## Summary
 
-- Put reducing impact first. Find the root cause after the service recovers.
-- Set roles: incident commander, investigator, communicator, and scribe.
-- Use a simple severity scale to decide how fast and how wide the response is.
-- Keep a timeline and compute time to detect and recover, then give honest regular updates.
+First make things better for your users. Look for the root cause when the service works again. Give people roles: incident commander, investigator, communicator, and scribe. A simple scale for the severity decides how fast you react and how many people you tell.
+
+Keep a timeline, and work out how long it took to notice the problem and to fix it. And tell people honestly and regularly what's going on.
+
+---
+
+**Reviewer's Note:** "Fix it first in any way" has a limit when the incident is about security. If you think that someone broke in, don't just roll back or delete the server. Take a copy of the logs and the disk first and cut the machine off from the network, or you lose the evidence. Also check whether you have to report it by law. In the EU, for example, you have 72 hours for many personal data breaches.

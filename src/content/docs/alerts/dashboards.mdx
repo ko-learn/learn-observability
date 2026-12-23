@@ -5,24 +5,24 @@ sidebar:
   order: 2
 ---
 
-A dashboard with dozens of charts is like an airplane panel with no labels: everything looks important, and nothing answers "are we okay?". A good dashboard is built from questions, not from whatever metrics happen to be available.
+Imagine you sit in the cockpit of a plane, and none of the hundred instruments has a label. A dashboard with dozens of charts feels like that. Everything looks important, and nothing answers the question "are we okay?". So start a dashboard with questions, and not with the metrics that you happen to have.
 
 ![Illustration for the chapter Dashboards That Answer Questions](../../../assets/chapter-art/alerts-dashboards.svg)
 
 ## The four golden signals
 
-Google's SRE guidance names four signals that are enough to judge the health of almost any service that handles requests:
+The SRE book from Google names four signals. With these, you can judge the health of almost any service that handles requests:
 
-- Latency: how long requests take to serve, kept separate for the ones that succeed and the ones that fail.
+- Latency: how long requests take. Look at the ones that succeed and the ones that fail separately.
 - Traffic: how many requests come in.
 - Errors: what percentage of requests fail.
-- Saturation: how full the most important resource is, like CPU, memory, or connections.
+- Saturation: how full your most important resource is, like CPU, memory, or connections.
 
-Separating latency for failed requests matters because fast errors can pull the average down and hide a problem. A request rejected immediately in 5 ms doesn't mean the system is fast.
+Why look at failed requests separately? Because fast errors can pull the average down and hide a problem. If the system refuses a request in 5 ms, that doesn't mean that it's fast.
 
 ## Computing them from request records
 
-If every request is already recorded as a rich event, the four signals only need to be computed. This example uses one minute of records: ten requests, two of which failed with status 500 and 504, and CPU at 72 percent.
+If you already store every request as a rich event, you only have to calculate the four signals. This example uses one minute: ten requests, and two of them failed with status 500 and 504. The CPU was at 72 percent.
 
 | Signal | Value |
 | --- | --- |
@@ -31,21 +31,24 @@ If every request is already recorded as a rich event, the four signals only need
 | Latency p95 | 2100 ms (successful), 3000 ms (failed) |
 | Saturation | 72% CPU |
 
-Those four rows already give a picture: two of ten requests fail, there is a slow tail, and the CPU isn't full. That means the problem isn't capacity, but something else, such as a slow dependency. A dashboard that shows these four numbers at the top answers the first question in a few seconds.
+These four rows already tell you a lot. Two of ten requests fail, a few requests are very slow, and the CPU isn't full. So the problem isn't capacity. It must be something else, such as a slow service that you depend on. If your dashboard shows these four numbers at the top, you can answer the first question in a few seconds.
 
 ## The RED and USE methods
 
-Two frameworks help choose what to show. RED (rate, errors, duration) suits services that handle requests, and is almost the same as the four golden signals without saturation. USE (utilization, saturation, errors) suits resources like CPU, disk, and network: how much is used, how much is queued, and how often it fails. Together they give a view from two sides: user experience through RED, and machine health through USE.
+Two methods help you choose what to show. RED (rate, errors, duration) is for services that handle requests. It's almost the same as the four golden signals, just without saturation. USE (utilization, saturation, errors) is for resources like CPU, disk, and network: how much is in use, how much is waiting, and how often it fails. Together, you see both sides: what users feel (RED), and how the machines are doing (USE).
 
 ## Principles for laying it out
 
-Put the most important thing at the top: is the service healthy according to the SLO. Below it, the breakdowns that help narrow a problem down: per endpoint, per region, per version. Write chart titles as questions or statements ("Percentage of failed requests"), not raw metric names. Use consistent units and scales, and show the SLO line or threshold on the chart so people know what counts as bad.
+Put the most important thing at the top: is the service healthy, according to the SLO? Below that, show the parts that help you find a problem: per endpoint, per region, per version. As chart titles, use questions or plain sentences ("Percentage of failed requests"), and not the raw names of metrics. Always use the same units and scales. And draw the SLO or the limit as a line in the chart, so people can see what counts as bad.
 
-Make one dashboard per service with the same layout, so someone moving from one service to another knows where to look right away. And delete charts nobody looks at. A dashboard that grows without cleanup eventually turns into a metric warehouse.
+Make one dashboard per service, always with the same layout. Then people who go from one service to another know right away where to look. And delete the charts that nobody uses. If a dashboard only grows and nobody cleans it up, it becomes a warehouse full of metrics.
 
 ## Summary
 
-- A dashboard is built from questions, and one screen must answer whether the service is healthy.
-- The four golden signals: latency, traffic, errors, and saturation. Keep latency separate for successful and failed requests.
-- RED for services, USE for resources, and the two complement each other.
-- Put the SLO summary at the top, breakdowns below, and delete charts nobody uses.
+Start a dashboard with questions. One screen must tell you whether the service is healthy. The four golden signals are latency, traffic, errors, and saturation. Look at the latency of successful and failed requests separately. RED is for services, USE is for resources, and they work well together.
+
+Put the summary of the SLO at the top and the details below, and delete the charts that nobody uses.
+
+---
+
+**Reviewer's Note:** "The CPU isn't full, so it's not capacity" is a good first guess, but not proof. Another resource can be full, for example the database connections, the memory, or a pool of threads. And an average of 72 percent can hide one CPU core at 100 percent. Check those before you rule capacity out.

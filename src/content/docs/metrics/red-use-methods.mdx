@@ -7,19 +7,19 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A system can emit thousands of metrics. Without guidance, you will build dashboards full of charts that answer no question. Two small frameworks give a proven starting point: RED for services, USE for resources.
+A doctor doesn't start with a hundred tests. First come the pulse, the temperature, and the blood pressure. A system can give you thousands of metrics, and without a plan, you'll build dashboards full of charts that don't answer any question. Two small methods are a good place to start: RED for services, and USE for resources.
 
 ![Illustration for the chapter The RED and USE Methods](../../../assets/chapter-art/metrics-red-use-methods.svg)
 
 ## RED: for services that handle requests
 
-RED stands for Rate, Errors, Duration. For every service that receives requests, measure three things. Rate is the number of requests per second. Errors is the percentage or count of requests that fail. Duration is how long requests take, viewed as percentiles like p95 and p99, not as an average.
+RED means Rate, Errors, Duration. Measure these three for every service that gets requests. Rate is the number of requests per second. Errors is how many requests fail, as a percentage or a count. Duration is how long the requests take. Look at percentiles like p95 and p99 for that, and not at the average.
 
-Those three numbers describe the user experience: is anyone using it, does it work, and is it fast.
+These three numbers tell you what your users feel: is anyone using it, does it work, and is it fast?
 
 ## Computing RED from data
 
-The example below turns one minute of request records into the three RED numbers.
+The example below takes the requests of one minute and works out the three RED numbers.
 
 ```js
 const requests = [
@@ -46,31 +46,30 @@ errors: 20%
 p95 duration: 1250 ms
 ```
 
-Two of ten requests fail, and p95 jumps to 1250 ms because the failed requests are also slow. The average is about 280 ms, which hides the problem. That is why percentiles are more honest.
+Two of ten requests fail, and p95 jumps to 1250 ms, because the failed requests are slow too. The average is about 280 ms, so you wouldn't see the problem there. That's why percentiles are more honest.
 
 ## USE: for resources
 
-USE stands for Utilization, Saturation, Errors, and is used for resources like CPU, memory, disk, and database connections. Utilization is how busy the resource is. Saturation is how much work is queued up waiting. Errors is the number of failures on that resource.
+USE means Utilization, Saturation, Errors. It's for resources like CPU, memory, disk, and database connections. Utilization is how busy the resource is. Saturation is how much work is waiting in line. Errors is how often the resource fails.
 
-Saturation is often ignored even though it is the most informative. CPU at 70 percent looks healthy, but a long queue of processes shows it is actually overwhelmed.
+People often forget saturation, but it tells you the most. A CPU at 70 percent looks healthy. But if many processes wait in a long line, it really has too much to do.
 
 ## Combining the two
 
-When RED shows there is a problem, USE helps find why. For example, p95 duration goes up (RED), then you check the database connection pool and find saturation is full with many requests queued (USE). This pattern turns "something is slow" into an explanation you can fix.
+When RED shows you a problem, USE helps you find out why. For example, the p95 duration goes up (RED). Then you look at the connection pool of the database, and you see that it's full and many requests are waiting (USE). So "something is slow" becomes a problem that you can fix.
 
 ![From RED to USE](../../../assets/diagrams/red-use-flow.svg)
 
 ## One dashboard per service
 
-Start every service with a RED dashboard at the top and USE panels for its important resources below. With just that, you can already answer most of the questions during an incident. Add new panels only when there is a real question that remains unanswered.
+Give every service one dashboard. Put RED at the top, and the USE charts for the most important resources below. With just that, you can already answer most questions when something goes wrong. Only add a new chart when you have a real question that you still can't answer.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent builds a dashboard, check that duration is shown as percentiles, errors are computed as a ratio to the total, and important resources have a saturation measure, not just usage.
+When an agent builds a dashboard, check three things. Duration must be in percentiles. Errors must be a share of all requests. And the most important resources need a number for saturation, not just for how much is in use.
 </Aside>
 
 ## Summary
 
-- RED (rate, errors, duration) measures a service from the user's side.
-- View duration as percentiles, because averages hide slow requests.
-- USE (utilization, saturation, errors) measures resources, and saturation is the one most often forgotten.
-- Start with RED to detect, then USE to find the cause.
+RED (rate, errors, duration) measures a service from the side of the user. Look at the duration in percentiles, because an average hides slow requests. USE (utilization, saturation, errors) measures resources, and saturation is the one that people forget most.
+
+Use RED to see that there's a problem, then USE to find out why.

@@ -7,13 +7,13 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-A metric is a number recorded repeatedly over time. Almost all metrics fall into three kinds, and choosing the wrong kind produces misleading charts.
+A car has two kinds of numbers on its dashboard. The odometer only goes up, and the speedometer goes up and down. If you mix them up, you'll be very confused. A metric is a number that you measure again and again over time. Almost all metrics are one of three kinds, and if you choose the wrong one, your charts will tell you wrong things.
 
 ![Illustration for the chapter Counters, Gauges, and Histograms](../../../assets/chapter-art/metrics-counters-gauges-histograms.svg)
 
 ## Counter: only goes up
 
-A counter is a number that only increases (or is reset to zero when the process restarts). Examples are the number of requests, the number of errors, or the number of bytes sent. The absolute value is rarely useful: "a hundred million requests since the server started" explains nothing. What is useful is the rate, the difference between two times divided by the time between them.
+A counter is a number that only goes up. It only starts at zero again when the process restarts. Examples are the number of requests, the number of errors, or the number of bytes sent. The value itself rarely helps you: "a hundred million requests since the server started" tells you nothing. What helps is the rate. That's the difference between two readings, divided by the time between them.
 
 | Second | Counter value | Rate since the previous reading |
 | --- | --- | --- |
@@ -21,17 +21,17 @@ A counter is a number that only increases (or is reset to zero when the process 
 | 10 | 1500 | 50 requests/second |
 | 20 | 2600 | 110 requests/second |
 
-The rate is computed from two readings. Because a counter only goes up, you can sample it at any time without losing information, and if one reading is missed, the rate can still be computed from the next one.
+You need two readings to work out the rate. A counter only goes up, so you can read it at any time and lose nothing. If you miss one reading, you can still work out the rate with the next one.
 
 ## Gauge: goes up and down
 
-A gauge is a number that can go up and down, representing a momentary state: active connections, queue size, memory use, temperature. Unlike a counter, its absolute value is meaningful. A gauge reading is just a snapshot of that moment, so a brief spike between two readings can be missed.
+A gauge is a number that can go up and down. It shows how things are right now: active connections, the size of a queue, memory use, temperature. Here, the value itself does mean something. But a reading is only a photo of one moment. If there's a short spike between two readings, you never see it.
 
 ## Histogram: the spread of values
 
-For things like duration, the average is misleading. A histogram stores the number of observations in each group of values (bucket), so you can compute percentiles later. Each bucket is a counter that counts observations less than or equal to its limit.
+For things like duration, the average tells you the wrong story. A histogram sorts the values into groups, called buckets, and counts how many are in each one. Later, you can work out percentiles from that. Each bucket is a counter, and it counts all the values that are less than or equal to its limit.
 
-Six duration observations (20, 45, 80, 120, 300, and 700 ms) produce the following output:
+Say you measured six durations (20, 45, 80, 120, 300, and 700 ms). This is the output:
 
 ```text
 request_ms_bucket{le="50"} 2
@@ -40,19 +40,22 @@ request_ms_bucket{le="500"} 5
 request_ms_count 6
 ```
 
-The output format imitates Prometheus, the most widely used metrics system. Six observations: two under 50 ms, three under 100 ms, five under 500 ms, and one that exceeds them all. From this you can estimate that about 83 percent of requests finish within 500 ms.
+This looks like the format of Prometheus, the metrics system that people use most. There are six values: two under 50 ms, three under 100 ms, five under 500 ms, and one that's above all the limits. So you know that about 83 percent of requests finish within 500 ms.
 
 ## Watch out for label cardinality
 
-Metrics are often given labels, like `method="GET"` or `status="500"`. Every combination of label values produces its own time series. Labels with few values, like the HTTP method or the status class, are safe. Labels with nearly unlimited values, like user id, email address, or the full URL, create millions of series and make metric storage balloon or fall over. A rule of thumb: if the number of values can grow without bound, it isn't a metric label. Put it in a log or a trace, which are designed for fields with many values.
+Metrics often have labels, like `method="GET"` or `status="500"`. Every combination of label values becomes its own time series. If a label only has a few values, like the HTTP method or the status class, that's fine. But a user id, an email address, or the full URL has almost endless values. Then you get millions of series, and the storage for your metrics gets huge or breaks down. Here's a good rule: if the number of values can grow forever, it's not a label for a metric. Put it in a log or a trace, because those are made for fields with many values.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent adds a metric, check its labels one by one. Labels like `userId`, a `path` that contains ids, or `email` are cardinality bombs. Ask it to replace them with the route template, for example `/orders/:id`, instead of the raw address.
+When an agent adds a metric, check its labels one by one. Labels like `userId`, `email`, or a `path` with ids in it will create far too many series. Ask it to use the route template, for example `/orders/:id`, and not the real address.
 </Aside>
 
 ## Summary
 
-- A counter only goes up, and what is useful about a counter is its rate. A gauge goes up and down and represents a momentary state.
-- A histogram stores the spread of values per bucket, so percentiles can be computed later.
-- The rate is the difference between two counter readings divided by the time between them.
-- Keep label cardinality low. Values that grow without bound belong in logs or traces, not metrics.
+A counter only goes up, and what you want from it is the rate: the difference between two readings, divided by the time between them. A gauge goes up and down, and it shows how things are right now. A histogram counts the values in each bucket, so you can work out percentiles later.
+
+Only use labels that have a few values. Everything that can grow forever belongs in logs or traces, and not in metrics.
+
+---
+
+**Reviewer's Note:** Two details about Prometheus. When a process restarts, its counter goes back to zero, so "new minus old" gives a negative number. Functions like `rate()` notice that and fix it, but your own code must do it too. And a real Prometheus histogram always has two more lines that the example leaves out: a bucket with `le="+Inf"` that counts everything, and a `_sum` with all the values added up.

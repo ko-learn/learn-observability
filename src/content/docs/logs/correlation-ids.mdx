@@ -5,19 +5,19 @@ sidebar:
   order: 2
 ---
 
-A server handles hundreds of requests at once, and their log lines get mixed together. When one customer reports a problem, you need every line that concerns that request, and only those. A correlation ID, sometimes called a request ID, makes that possible.
+At a dry cleaner, every piece of clothing gets a numbered tag. A hundred shirts hang together, and still everyone gets the right one back. A server works on hundreds of requests at once, and their log lines get mixed. When one customer has a problem, you want every line about that request, and only those. For that, each request gets a tag too: a correlation ID, also called a request ID.
 
 ![Illustration for the chapter Correlation IDs](../../../assets/chapter-art/logs-correlation-ids.svg)
 
 ## The problem of mixed-up logs
 
-Without an id, the logs of two requests running at the same time look like this: a line from request A, then B, then A again. You can't tell which line belongs to whom. The solution is to give every request a unique id when it comes in, and include that id in every log line related to it.
+Without an id, the logs of two requests at the same time look like this: a line from request A, then one from B, then A again. You can't tell which line belongs to which request. So give every request its own id when it comes in, and put that id in every log line about it.
 
-The naive way: pass the id as an argument to every function. That gets tiring fast, because every function on the path has to accept and forward it, including library functions you don't control.
+The simple way is to pass the id to every function as an argument. You'll soon get tired of that. Every function on the way has to take it and pass it on, and some of them are in libraries that you can't change.
 
 ## AsyncLocalStorage
 
-Node.js provides `AsyncLocalStorage`, a store bound to one chain of asynchronous operations. You store the id once at the entry point, and code anywhere in that chain can read it without being given a parameter. Two requests running at the same time don't interfere with each other.
+Node.js has something for this, called `AsyncLocalStorage`. It's a store that belongs to one chain of async operations. You put the id in once, at the start. After that, any code in that chain can read it, and you don't have to pass a parameter. Two requests at the same time don't get in each other's way.
 
 ```js
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -55,21 +55,24 @@ console.log('total lines:', lines.length);
 total lines: 6
 ```
 
-Two requests run at once and produce six interleaved lines. The `chargeCard` function takes no id, but its log still carries the right one. With one filter on `req-A`, you get the whole story of that request, in the right order.
+Two requests run at once and write six lines, all mixed. The function `chargeCard` doesn't get an id, but its log still has the right one. With one filter for `req-A`, you get the whole story of that request in the right order.
 
 ## Where the id comes from
 
-Create a new id when a request arrives, but use the one from outside if it already exists. Many load balancers and gateways add a header like `X-Request-Id`. If that header is present, use its value, so a single id follows the request from the gateway to the database. If it isn't, generate one yourself, for example with `crypto.randomUUID()`. Validate the length and characters of an id that comes from outside, because it will be written to the log and must not be usable to inject fake lines.
+Make a new id when a request comes in, but if it already has one, use that. Many load balancers and gateways add a header like `X-Request-Id`. If you use its value, one id follows the request from the gateway to the database. If there's no header, make an id yourself, for example with `crypto.randomUUID()`. Always check the length and the characters of an id from outside. It goes into your log, and nobody should be able to use it to write fake lines there.
 
-Return the id to the client in a response header and include it in error messages. When a user reports "there was an error", they can quote that id, and you immediately find the whole story. This is the cheapest way to shorten investigation time.
+Send the id back to the client in a response header, and show it in error messages. When a user says "there was an error", they can give you that id, and you find the whole story right away. No other trick saves you so much time for so little work.
 
 ## Crossing services
 
-If a request calls another service, pass the same id along in a header. That way, the logs from every service that touched the request can be collected with a single search. This id is also the foundation of the distributed traces in a later chapter.
+If a request calls another service, send the same id along in a header. Then one search finds the logs of every service that worked on this request. The traces in a later chapter build on the same idea.
 
 ## Summary
 
-- A correlation ID is attached to every log line of a request, so its story can be separated from the others.
-- `AsyncLocalStorage` carries the id through the async chain without passing it as an argument.
-- Use the id from an incoming header if there is one, and generate your own if not, with validation.
-- Return the id to the client and pass it to other services, so one search opens the whole journey.
+A correlation ID is in every log line of a request, so you can tell its story apart from all the others. With `AsyncLocalStorage`, the id travels through the async chain, and you don't have to pass it as an argument.
+
+If a header already has an id, check it and use it. If not, make your own. Send it back to the client and on to other services, and one search shows you the whole trip.
+
+---
+
+**Reviewer's Note:** An id from outside also has another problem: a client can send the same id for every request, or copy someone else's. Then your logs mix requests that have nothing to do with each other. If clients can reach your service directly, it's safer to always make your own id and store the one from outside in a second field, such as `clientRequestId`. For new systems, look at the standard header `traceparent` too.

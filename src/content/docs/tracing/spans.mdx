@@ -7,15 +7,15 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-When a request passes through five services and is slow, a metric only says "slow". A trace shows where. One trace is the whole journey of a request, and each step in it is called a span.
+Your package arrives three days late. With "it was slow", you can't do anything. But the tracking page shows you every stop, and you see that it lay in one warehouse for two days. A trace is that tracking page for a request. When a request goes through five services and is slow, a metric only says "slow". A trace shows you where. One trace is the whole trip of a request, and each step in it is called a span.
 
 ![Illustration for the chapter Traces and Spans](../../../assets/chapter-art/tracing-spans.svg)
 
 ## Anatomy of a span
 
-A span records one unit of work: its name, when it started, how long it took, and its parent span. A span with no parent is the root, usually the incoming request. The other spans become its children: a call to the database, a call to another service, or a function worth measuring. The parent and child relationships form a tree that describes the structure of a request.
+A span describes one piece of work: its name, when it started, how long it took, and its parent span. A span without a parent is the root. Usually, that's the request that came in. The other spans are its children: a call to the database, a call to another service, or a function that you want to measure. Parents and children together make a tree, and the tree shows how the request is built.
 
-The following is one small trace for a checkout request, with times in milliseconds.
+Here's one small trace for a checkout request. The times are in milliseconds.
 
 | Span | Parent | Start | End | Duration |
 | --- | --- | --- | --- | --- |
@@ -25,11 +25,11 @@ The following is one small trace for a checkout request, with times in milliseco
 | charge card | POST /checkout | 48 | 218 | 170 ms |
 | call payment gateway | charge card | 68 | 218 | 150 ms |
 
-One request produces five spans and a total of 220 ms. The total alone doesn't explain anything. What is useful is breaking it down.
+One request gives five spans and 220 ms in total. The total alone doesn't tell you anything. You have to look at the parts.
 
 ## Reading a waterfall
 
-A trace is usually drawn as a waterfall: each span on its own row, with a bar whose position and length match the time. A text version of the spans above looks roughly like this.
+People usually draw a trace as a waterfall. Each span has its own row, and the place and length of its bar show the time. As text, the spans above look roughly like this.
 
 ```text
 ######################  POST /checkout (220 ms)
@@ -39,19 +39,22 @@ A trace is usually drawn as a waterfall: each span on its own row, with a bar wh
        ###############      call payment gateway (150 ms)
 ```
 
-Almost all the time is in `charge card`, and inside it, in `call payment gateway`, which takes 150 ms. Optimizing validation or the database won't help much. Without a trace, you might spend a week speeding up the wrong part.
+Almost all the time is in `charge card`, and inside that, in `call payment gateway`, which takes 150 ms. Faster validation or a faster database won't help much. Without a trace, you could spend a week on the wrong part.
 
 ## Active time and waiting time
 
-Notice that a parent span includes the time of its children. To find the part that is really slow, look for the span with the largest self time, which is its duration minus the duration of its children. The `charge card` span lasts 170 ms but only 20 ms is its own, and the rest is waiting for the payment gateway. Time spent waiting on outside services, the database, and the network usually dominates. If many child spans run one after another when they could run at the same time, that is a chance to speed things up through parallelization.
+The time of a parent span includes the time of its children. So to find the part that's really slow, look for the span with the most self time. That's its own duration minus the duration of its children. The span `charge card` takes 170 ms, but only 20 ms of that is its own. The rest of the time, it waits for the payment gateway. Usually, most of the time goes into waiting for other services, the database, and the network. If you see many child spans one after another that could run at the same time, run them in parallel, and you save time.
 
 <Aside type="tip" title="If an AI agent does the work">
-If an agent claims it sped up an endpoint, ask for traces from before and after. Compare the span with the largest self time. Optimizing a part that isn't the main cause is work that changes nothing.
+If an agent says that it made an endpoint faster, ask for a trace from before and one from after. Compare the span with the most self time. If the agent made another part faster, nobody will notice.
 </Aside>
 
 ## Summary
 
-- A trace is the journey of one request, and a span is one step with a duration and a parent.
-- Spans form a tree, and a waterfall shows where the time is spent.
-- Look for the span with the largest self time. Waiting on outside services often dominates.
-- Ask for trace evidence from before and after every optimization claim.
+A trace is the trip of one request, and a span is one step of it, with a duration and a parent. The spans make a tree, and a waterfall shows you where the time goes.
+
+Look for the span with the most self time. Very often, it's waiting for another service. And when someone says "I made it faster", ask for traces from before and after.
+
+---
+
+**Reviewer's Note:** "Duration minus the children" only works when the children run one after another. If they run at the same time, their times overlap, and the sum can be longer than the parent. Then count only the time when no child was running. Good tracing tools do that for you.

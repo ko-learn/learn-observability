@@ -7,17 +7,17 @@ sidebar:
 
 import { Aside } from '@astrojs/starlight/components';
 
-An alert that fires at three in the morning will be read by someone half asleep, who may never have touched that system. Runbooks and good on-call shifts exist so that person can act correctly without having to think too hard.
+On the wall of every kitchen in a hotel, there's a sheet that says what to do in case of fire. Nobody wants to think about it for the first time when it's burning. When an alert fires at three in the morning, someone who's half asleep will read it. Maybe they've never touched that system. With runbooks and good on-call shifts, that person can do the right thing without thinking too hard.
 
 ![Illustration for the chapter On-Call and Runbooks](../../../assets/chapter-art/alerts-on-call-runbooks.svg)
 
 ## What a runbook is
 
-A runbook is a short page for one alert: what it means, how to check it, and what to do. It isn't a long architecture document. The alert should link straight to its runbook, so one click from the notification opens the guide.
+A runbook is a short page for one alert. It says what the alert means, how to check it, and what to do. It isn't a long document about the architecture. The alert should have a direct link to its runbook, so one click on the notification opens it.
 
 ## What a useful runbook contains
 
-A good runbook answers four questions in that order. What is the impact on users? How do you confirm the problem is real? What is the fastest mitigation? Who do you escalate to if it doesn't work? Notice that mitigation comes before the root cause: recover first, investigate later.
+A good runbook answers four questions, in this order. What do users notice? How do you check that the problem is real? What's the fastest way to make it better? And who do you call if that doesn't work? As you see, making it better comes before the root cause. First get the service back, then investigate.
 
 ![The order of a runbook](../../../assets/diagrams/runbook-flow.svg)
 
@@ -37,27 +37,30 @@ Escalate
   After 15 minutes without recovery, contact the checkout service owner in the #oncall-checkout channel.
 ```
 
-Every step is concrete, and the commands and links are written out. Someone seeing this system for the first time can still recover it.
+Every step is concrete, and the commands and links are all there. Even someone who sees this system for the first time can get it running again.
 
 ## Keeping on-call healthy
 
-Bad on-call burns people out. A few practices help: a fair rotation with a backup, one primary and one secondary, and time off after a heavy night. Count how many times people get woken per week, and treat a high number as a system problem, not a problem of people's toughness.
+Bad on-call makes people sick of their job. A few things help. Share the shifts fairly, with one primary and one secondary person, so there's always a backup. Give people time off after a hard night. And count how often people get woken up each week. If that number is high, the system has a problem. It doesn't mean that your people aren't tough enough.
 
 ## Every alert must be worth waking for
 
-An alert that fires and needs no action is a burden. After each shift, review the alerts that went off: which were meaningful and which were noise. Delete them or downgrade them to ordinary tickets that can be read the next morning. An alert that often lies makes people ignore the real ones.
+An alert that needs no action is only a burden. After each shift, look at the alerts that fired. Which ones meant something, and which ones were noise? Delete the noise, or make it a normal ticket that someone can read the next morning. If an alert is often wrong, people start to ignore the real ones too.
 
 ## Keeping runbooks current
 
-An outdated runbook is worse than none, because it gives wrong steps with confidence. Every incident that finds a wrong step must end with a runbook update. A good way to test one: ask a new team member to run the runbook in an exercise and note the confusing parts.
+An old runbook is worse than none, because it sounds sure and gives you the wrong steps. Whenever someone finds a wrong step during an incident, update the runbook afterwards. Here's a good test: ask a new team member to follow the runbook in an exercise, and write down which parts confuse them.
 
 <Aside type="tip" title="If an AI agent does the work">
-When an agent writes a new alert, ask for the runbook at the same time, with impact, confirmation, mitigation, and escalation. Reject an alert that has no clear action for the person who receives it.
+When an agent writes a new alert, ask for the runbook at the same time: what users notice, how to check it, how to make it better, and who to call. If it isn't clear what the person should do, don't accept the alert.
 </Aside>
 
 ## Summary
 
-- A runbook is a short page per alert: impact, checks, mitigation, escalation.
-- Link the runbook straight from the alert, and put mitigation before the root cause.
-- Keep on-call humane and count how many times people get woken.
-- Review the alerts that fired after each shift, and update the runbook after each incident.
+A runbook is a short page for each alert: what users notice, how to check it, how to make it better, and who to call. Put a direct link to it in the alert. Making it better comes before the root cause.
+
+Take care of the people on call, and count how often they get woken up. After each shift, go through the alerts that fired, and after each incident, update the runbook.
+
+---
+
+**Reviewer's Note:** A runbook shows people how your system works and which commands are powerful. Keep it where only your team can read it, and never write passwords or tokens in it. Say where to find them. Also make sure that you can open it when your own systems are down, for example with a copy outside the infrastructure that it describes. And for a rollback step, say when it's not safe, for example after a database migration.

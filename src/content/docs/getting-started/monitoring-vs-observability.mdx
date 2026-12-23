@@ -5,23 +5,23 @@ sidebar:
   order: 1
 ---
 
-Your app runs in production, and one morning a customer reports that payments are slow. The dashboard shows everything green. At this point you learn that knowing the system is alive and knowing why it behaves the way it does are two different things.
+The warning lights in your car tell you that something is wrong. But to find out what, the mechanic has to open the hood and look. Your app runs in production, and one morning a customer tells you that payments are slow. On the dashboard, everything is green. That's when you learn that knowing a system is alive isn't the same as knowing why it behaves the way it does.
 
 ![Illustration for the chapter Monitoring and Observability](../../../assets/chapter-art/getting-started-monitoring-vs-observability.svg)
 
 ## Monitoring: questions you already know
 
-Monitoring checks things you know need checking. Is CPU under 80 percent? Does the home page answer within two seconds? Is the error count under the threshold? You decide the questions first, then set up checks and alerts. This is valuable, and every system needs it. But it only catches failures you could imagine beforehand.
+Monitoring checks the things that you already know about. Is the CPU under 80 percent? Does the home page answer within two seconds? Is the number of errors low enough? You choose the questions first, then you set up checks and alerts. That's useful, and every system needs it. But it only finds the failures that you could imagine before they happened.
 
 ## Observability: asking what you hadn't thought of
 
-Observability is the ability to understand the state inside a system from the data it emits, including for questions that only occur to you while the problem is happening. When payments are slow but every dashboard is green, you need to ask "slow for whom?", "since when?", and "what do the slow requests have in common?". If your data is only precomputed averages, you can't break it down. If your data is rich raw events, you can.
+Observability means that you can understand what goes on inside a system from the data that it sends out. It also works for questions that you only think of while the problem is happening. Payments are slow, but every dashboard is green. Now you want to ask "slow for whom?", "since when?", and "what do the slow requests have in common?". If you only have averages that someone calculated earlier, you can't look inside them. If you have rich raw events, you can.
 
-The key is to record events with many fields: user id, subscription plan, app version, server name, duration, and outcome. Then you can group and filter from any angle after the event has happened.
+The trick is to store events with many fields: user id, subscription plan, app version, server name, duration, and outcome. Then you can group and filter them in any way you like, even long after they happened.
 
 ## Example: slow payments
 
-The list of events below represents payment requests. The average duration looks reasonable, but a pattern is hidden.
+The events below are payment requests. The average duration looks fine, but there's a pattern hiding in the data.
 
 | Plan | Region | Duration (ms) |
 | --- | --- | --- |
@@ -34,19 +34,22 @@ The list of events below represents payment requests. The average duration looks
 | pro | id | 100 |
 | free | id | 115 |
 
-The average duration is 714 ms. Grouped by region: id 115 ms and sg 1713 ms. By plan: free 126 ms and pro 1303 ms.
+The average duration is 714 ms. By region, it's id 115 ms and sg 1713 ms. By plan, it's free 126 ms and pro 1303 ms.
 
-The 714 ms average hides that most requests are fast and a small part is very slow. Breaking it down by region points to Singapore, and by plan points to the pro plan. Those two angles aren't enough alone, but the clue is clear: pro customers in Singapore. That could be a regional payment gateway with trouble. You found it because the data kept the `plan` and `region` fields, not just an average.
+The average of 714 ms doesn't tell you that most requests are fast and a few are very slow. When you split by region, you see Singapore. When you split by plan, you see the pro plan. One of these alone isn't enough, but together they give a clear clue: pro customers in Singapore. Maybe a payment gateway in that region has trouble. You could only find this because the data still had the fields `plan` and `region`, and not just an average.
 
 ## What you should record
 
-A rule of thumb: record one rich event per unit of work, for example one per request, with every field you might need to break it down. Include identity (user, tenant), context (version, server, region), and outcome (status, duration). Fields with many different values, like user id, are very useful for investigation, even though they are expensive to store as ordinary metrics. The next chapter covers how logs, metrics, and traces share that job.
+Here's a good rule: store one rich event for each unit of work, for example one per request, with every field that you might need later to split the data. Add who it was (user, tenant), where it ran (version, server, region), and how it ended (status, duration). Fields with many different values, like a user id, help you a lot when you investigate, even though they're expensive as normal metrics. The next chapter shows how logs, metrics, and traces share this job.
 
-One note on ethics and law: don't record sensitive data like passwords, card numbers, or the content of private messages. Record ids that point to the data, not the data itself.
+One more thing, about ethics and law. Don't store sensitive data like passwords, card numbers, or the text of private messages. Store an id that points to the data, and not the data itself.
 
 ## Summary
 
-- Monitoring answers questions you already know, and observability lets you ask what only occurs to you when a problem happens.
-- Averages hide patterns. Rich raw events can be broken down from many angles.
-- Record one rich event per unit of work, with identity, context, and outcome.
-- Don't record sensitive data. Just record the ids that point to it.
+Monitoring answers the questions that you already know. Observability lets you ask the ones that only come up when there's a problem. An average hides patterns, but you can split rich raw events in many ways.
+
+So store one rich event for each unit of work, with who, where, and how it ended. Don't store sensitive data, only the ids that point to it.
+
+---
+
+**Reviewer's Note:** The word "unit of work" also hides a cost question. One event per request with all these fields can get expensive with high traffic. Then keep all the failed and slow ones, and only a part of the fast and successful ones. And remember that a user id is often personal data too, so think about how long you keep it.
